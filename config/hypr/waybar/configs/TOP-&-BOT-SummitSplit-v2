@@ -56,7 +56,7 @@
     "gtk-layer-shell": true,
     "reload_style_on_change": true,
     "modules-left": ["hyprland/workspaces#apps"],
-    "modules-center": ["hyprland/submap", "wlr/taskbar#icons"],
+    "modules-center": ["hyprland/submap", "group/apps"],
     "modules-right": ["custom/worklayout", "bluetooth#bar", "network#bar", "custom/notifications"],
   }
 ]

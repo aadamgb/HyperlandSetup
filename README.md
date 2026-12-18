@@ -29,6 +29,7 @@ plus my own changes.
 - Waybar: colored workspace icons + icon taskbar in `config/hypr/waybar/UserModules`, bottom-bar styling at the end of `waybar/style/Retro-Simple-Style.css`
 - Top bar (static modules, CPU temp from coretemp) + calendar popup: `config/ags-calendar/` (ags -b kcal), started from `UserConfigs/user_startup.lua`
 - Desktop overview (SUPER+A: current desktop large, other occupied desktops as previews): `config/ags-desktops/` (ags -b kdesk) + snapshot watcher `config/hypr/UserScripts/DesktopSnapshots.py` (snapshots in $XDG_RUNTIME_DIR, RAM only)
+- Grouped taskbar (one button per app, window picker when an app has several windows): `config/hypr/UserScripts/TaskGroups.py` + `custom/app#N` in waybar UserModules + picker in `config/ags-desktops/`
 - Own scripts: `UserScripts/WorkLayout.sh`, `scripts/mrs_layout.sh`, `UserScripts/MonitorWorkspaces.py`
 
 ## Outside ~/.config

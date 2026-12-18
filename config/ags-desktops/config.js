@@ -264,6 +264,96 @@ globalThis.openOverview = async () => {
     App.openWindow(NAME);
 };
 
+
+// ---- Window picker for the grouped taskbar (TaskGroups.py click N) ----------
+const PICK = 'appwindows';
+const TASKS_CACHE = `${GLib.get_user_runtime_dir()}/taskgroups.json`;
+const pickSel = Variable(0);
+let pickWins = [];
+const pickList = Widget.Box({ vertical: true, class_name: 'pick-list', spacing: 2 });
+const pickTitle = Widget.Label({ class_name: 'pick-title', xalign: 0 });
+const PICK_W = 520;
+const pickPanel = Widget.Box({
+    vertical: true, class_name: 'pick-panel', hpack: 'start', vpack: 'end', vexpand: true,
+    css: 'background-color: rgba(17, 18, 19, 0.98);',
+    children: [pickTitle, pickList],
+});
+// place the picker above the clicked taskbar button (= the pointer)
+const placePicker = () => {
+    let x = 0;
+    try { x = JSON.parse(Utils.exec('hyprctl -j cursorpos')).x; } catch (_) {}
+    const m = hyprland.monitors.find(m => m.focused) || hyprland.monitors[0];
+    const mx = m ? m.x : 0;
+    const mw = m ? Math.round(((m.transform % 2) ? m.height : m.width) / (m.scale || 1)) : 2048;
+    const left = Math.max(8, Math.min(mw - PICK_W - 8, Math.round(x - mx - PICK_W / 2)));
+    pickPanel.css = `background-color: rgba(17, 18, 19, 0.98); margin-left: ${left}px; min-width: ${PICK_W}px;`;
+};
+const closePick = () => App.closeWindow(PICK);
+const focusWin = addr => {
+    Utils.execAsync(['hyprctl', 'dispatch', `hl.dsp.focus({ window = 'address:${addr}' })`]).catch(print);
+    closePick();
+};
+const pickRender = key => {
+    let groups = [];
+    try { groups = JSON.parse(Utils.readFile(TASKS_CACHE) || '[]'); } catch (_) {}
+    const g = groups.find(g => g.key === key);
+    pickWins = g ? g.windows : [];
+    pickTitle.label = g ? `${g.name}  ·  ${pickWins.length} windows` : '';
+    for (const ch of pickList.children) pickList.remove(ch);
+    const activeAddr = hyprland.active.client.address;
+    pickWins.forEach((w, i) => {
+        const row = Widget.Button({
+            class_name: 'pick-row',
+            cursor: 'pointer',
+            on_clicked: () => focusWin(w.address),
+            on_hover: () => { pickSel.value = i; },
+            setup: self => self.hook(pickSel, () => self.toggleClassName('selected', pickSel.value === i)),
+            child: Widget.Box({
+                spacing: 12,
+                children: [
+                    Widget.Label({ class_name: 'pick-ws', label: `${w.workspace}` }),
+                    Widget.Label({ class_name: 'pick-name', label: w.title, xalign: 0, hexpand: true,
+                        truncate: 'end', max_width_chars: 60 }),
+                    Widget.Label({ class_name: 'pick-here', label: w.address === activeAddr ? 'active' : '' }),
+                ],
+            }),
+        });
+        pickList.add(row);
+    });
+    pickList.show_all();
+    pickSel.value = 0;
+};
+const pickWin = Widget.Window({
+    name: PICK,
+    anchor: ['top', 'bottom', 'left', 'right'],
+    layer: 'overlay',
+    exclusivity: 'ignore',
+    keymode: 'exclusive',
+    visible: false,
+    child: Widget.EventBox({
+        on_primary_click: closePick,
+        on_secondary_click: closePick,
+        child: Widget.Box({
+            hexpand: true, vexpand: true,
+            child: pickPanel,
+        }),
+    }),
+    setup: self => {
+        self.keybind('Escape', closePick);
+        self.keybind('Down', () => { if (pickWins.length) pickSel.value = (pickSel.value + 1) % pickWins.length; });
+        self.keybind('Up', () => { if (pickWins.length) pickSel.value = (pickSel.value - 1 + pickWins.length) % pickWins.length; });
+        self.keybind('Tab', () => { if (pickWins.length) pickSel.value = (pickSel.value + 1) % pickWins.length; });
+        self.keybind('Return', () => { if (pickWins[pickSel.value]) focusWin(pickWins[pickSel.value].address); });
+    },
+});
+globalThis.openAppWindows = key => {
+    const w = App.getWindow(PICK);
+    if (w.visible) { closePick(); return; }
+    pickRender(key);
+    placePicker();
+    App.openWindow(PICK);
+};
+
 // for testing from a shell: ags -b kdesk -r "desk.move(1)" etc.
 globalThis.desk = { move, openSelected, render, get selected() { return selected.value; }, get desktops() { return desktops; },
     debug: () => { const a = scroller.hadjustment; return JSON.stringify({ viewW: scroller.get_allocated_width(), v: a.value, up: a.upper, page: a.page_size,
@@ -271,5 +361,5 @@ globalThis.desk = { move, openSelected, render, get selected() { return selected
 
 App.config({
     style: `${App.configDir}/style.css`,
-    windows: [win],
+    windows: [win, pickWin],
 });

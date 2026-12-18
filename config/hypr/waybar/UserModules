@@ -204,6 +204,99 @@
 	}
 },
 
+"group/apps": {
+	"orientation": "horizontal",
+	"modules": ["custom/app#0", "custom/app#1", "custom/app#2", "custom/app#3", "custom/app#4", "custom/app#5", "custom/app#6", "custom/app#7"],
+},
+
+"custom/app#0": {
+	"return-type": "json",
+	"exec": "python3 $HOME/.config/hypr/UserScripts/TaskGroups.py slot 0",
+	"interval": "once",
+	"signal": 10,
+	"format": "{}",
+	"escape": false,
+	"tooltip": true,
+	"on-click": "python3 $HOME/.config/hypr/UserScripts/TaskGroups.py click 0",
+},
+
+"custom/app#1": {
+	"return-type": "json",
+	"exec": "python3 $HOME/.config/hypr/UserScripts/TaskGroups.py slot 1",
+	"interval": "once",
+	"signal": 10,
+	"format": "{}",
+	"escape": false,
+	"tooltip": true,
+	"on-click": "python3 $HOME/.config/hypr/UserScripts/TaskGroups.py click 1",
+},
+
+"custom/app#2": {
+	"return-type": "json",
+	"exec": "python3 $HOME/.config/hypr/UserScripts/TaskGroups.py slot 2",
+	"interval": "once",
+	"signal": 10,
+	"format": "{}",
+	"escape": false,
+	"tooltip": true,
+	"on-click": "python3 $HOME/.config/hypr/UserScripts/TaskGroups.py click 2",
+},
+
+"custom/app#3": {
+	"return-type": "json",
+	"exec": "python3 $HOME/.config/hypr/UserScripts/TaskGroups.py slot 3",
+	"interval": "once",
+	"signal": 10,
+	"format": "{}",
+	"escape": false,
+	"tooltip": true,
+	"on-click": "python3 $HOME/.config/hypr/UserScripts/TaskGroups.py click 3",
+},
+
+"custom/app#4": {
+	"return-type": "json",
+	"exec": "python3 $HOME/.config/hypr/UserScripts/TaskGroups.py slot 4",
+	"interval": "once",
+	"signal": 10,
+	"format": "{}",
+	"escape": false,
+	"tooltip": true,
+	"on-click": "python3 $HOME/.config/hypr/UserScripts/TaskGroups.py click 4",
+},
+
+"custom/app#5": {
+	"return-type": "json",
+	"exec": "python3 $HOME/.config/hypr/UserScripts/TaskGroups.py slot 5",
+	"interval": "once",
+	"signal": 10,
+	"format": "{}",
+	"escape": false,
+	"tooltip": true,
+	"on-click": "python3 $HOME/.config/hypr/UserScripts/TaskGroups.py click 5",
+},
+
+"custom/app#6": {
+	"return-type": "json",
+	"exec": "python3 $HOME/.config/hypr/UserScripts/TaskGroups.py slot 6",
+	"interval": "once",
+	"signal": 10,
+	"format": "{}",
+	"escape": false,
+	"tooltip": true,
+	"on-click": "python3 $HOME/.config/hypr/UserScripts/TaskGroups.py click 6",
+},
+
+"custom/app#7": {
+	"return-type": "json",
+	"exec": "python3 $HOME/.config/hypr/UserScripts/TaskGroups.py slot 7",
+	"interval": "once",
+	"signal": 10,
+	"format": "{}",
+	"escape": false,
+	"tooltip": true,
+	"on-click": "python3 $HOME/.config/hypr/UserScripts/TaskGroups.py click 7",
+},
+
 "wlr/taskbar#icons": {
 	"format": "{icon}  {name}",
 	"icon-size": 20,

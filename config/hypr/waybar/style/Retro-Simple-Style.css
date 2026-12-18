@@ -445,3 +445,15 @@ window#waybar.bottombar #taskbar button.active {
 window#waybar.bottombar #taskbar button:hover {
   background: alpha(@foreground, 0.06);
 }
+
+/* grouped taskbar: one tab per app (custom/app#N from TaskGroups.py) */
+window#waybar.bottombar #custom-app {
+  padding: 0 14px;
+  margin: 3px 2px;
+  min-width: 96px;
+  border-radius: 2px;
+  color: @foreground;
+  background: transparent;
+}
+window#waybar.bottombar #custom-app:hover { background: alpha(@foreground, 0.06); }
+window#waybar.bottombar #custom-app.empty { padding: 0; margin: 0; min-width: 0; }

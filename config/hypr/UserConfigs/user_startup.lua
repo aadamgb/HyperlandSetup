@@ -58,6 +58,8 @@ local startup_commands = {
   -- Desktop overview for SUPER+A, plus the watcher that keeps desktop snapshots
   "python3 $HOME/.config/hypr/UserScripts/DesktopSnapshots.py",
   "ags -b kdesk -c $HOME/.config/ags-desktops/config.js",
+  -- Grouped taskbar (one button per app) on the bottom bar
+  "python3 $HOME/.config/hypr/UserScripts/TaskGroups.py watch",
 }
 
 local function run_startup_commands()

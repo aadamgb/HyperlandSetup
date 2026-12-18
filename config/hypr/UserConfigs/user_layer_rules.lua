@@ -68,3 +68,6 @@ hl.layer_rule({
   blur = true,
   ignore_alpha = 0.5,
 })
+
+-- Window picker above the taskbar (ags -b kdesk): blur behind the card only.
+hl.layer_rule({ name = "user-appwindows-blur", match = { namespace = "appwindows" }, blur = true, ignore_alpha = 0.5 })
