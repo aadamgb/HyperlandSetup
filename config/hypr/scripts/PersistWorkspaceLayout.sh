@@ -204,7 +204,7 @@ def replace_rule(match):
         if re.search(r'\blayout\s*=', body):
             new_body = re.sub(r'(\blayout\s*=\s*)(["\'][^"\']*["\']|[^\s,]+)', r'\1"' + target_layout + '"', body)
         else:
-            new_body = body.rstrip() + f', layout = "{target_layout}"'
+            new_body = body.rstrip().rstrip(",") + f', layout = "{target_layout}"'
         return f"hl.workspace_rule({{{new_body}}})"
     return match.group(0)
 
