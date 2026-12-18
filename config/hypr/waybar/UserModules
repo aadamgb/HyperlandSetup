@@ -53,9 +53,12 @@
 	"format": "{icon} {capacity}%",
 	"format-charging": "󰂄 {capacity}%",
 	"format-plugged": "󰚥 {capacity}%",
+	"format-not-charging": "󰚥 {capacity}%",
 	"format-full": "󰚥 {capacity}%",
+	"tooltip-format-charging": "Charging  ·  {timeTo}  ·  {power:.1f} W",
+	"tooltip-format-discharging": "On battery  ·  {timeTo}  ·  {power:.1f} W",
+	"tooltip-format": "Plugged in, not charging (battery held near full)",
 	"format-icons": ["󰂎", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
-	"tooltip-format": "{timeTo}  ·  {power:.1f} W",
 },
 
 "backlight/slider#bar": {

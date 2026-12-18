@@ -411,3 +411,10 @@ window#waybar.topbar #backlight-slider highlight {
 window#waybar.topbar #custom-nightlight { font-size: 15px; padding: 0 11px; }
 window#waybar.topbar #custom-nightlight.off { color: @dim; }
 window#waybar.topbar #custom-nightlight.on  { color: #e8a85c; }
+
+/* battery: green bolt while charging, plug icon in normal color when on AC but
+   not charging, level icon (yellow/red when low) on battery */
+window#waybar.topbar #battery.plugged,
+window#waybar.topbar #battery.not-charging,
+window#waybar.topbar #battery.full { color: @foreground; }
+window#waybar.topbar #battery.charging { color: #3fbf3f; }
