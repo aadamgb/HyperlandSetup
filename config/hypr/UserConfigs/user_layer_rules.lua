@@ -60,3 +60,11 @@ for _, ns in ipairs({ "swaync-notification-window", "swaync-control-center" }) d
     ignore_alpha = 0.5,
   })
 end
+
+-- Calendar popup (ags -b kcal): blur behind the card only. 2026-12-18
+hl.layer_rule({
+  name = "user-calendar-blur",
+  match = { namespace = "calendar" },
+  blur = true,
+  ignore_alpha = 0.5,
+})

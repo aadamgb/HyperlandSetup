@@ -6,6 +6,146 @@
 /* IMPORTANT, be mindful with , or ". else waybar will not start */
 
 {
+"clock#cal": {
+	"interval": 1,
+	"format": "{:%a %d %b   %H:%M}",
+	"tooltip": false,
+	"on-click": "ags -b kcal -t calendar || (env LC_TIME=en_GB.UTF-8 setsid -f ags -b kcal -c $HOME/.config/ags-calendar/config.js && sleep 1.5 && ags -b kcal -t calendar)",
+},
+
+"temperature#cpu": {
+	"interval": 5,
+	"hwmon-path-abs": "/sys/devices/platform/coretemp.0/hwmon",
+	"input-filename": "temp1_input",
+	"critical-threshold": 85,
+	"format": " {temperatureC}°",
+	"format-critical": " {temperatureC}°",
+	"tooltip-format": "CPU package {temperatureC}°C",
+	"on-click": "$HOME/.config/hypr/scripts/WaybarScripts.sh --btop",
+},
+
+"cpu#bar": {
+	"interval": 3,
+	"format": "󰻠 {usage}%",
+	"tooltip": false,
+	"on-click": "$HOME/.config/hypr/scripts/WaybarScripts.sh --btop",
+},
+
+"memory#bar": {
+	"interval": 10,
+	"format": "󰍛 {used:0.1f}G",
+	"tooltip-format": "{used:0.1f} / {total:0.1f} GB",
+	"on-click": "$HOME/.config/hypr/scripts/WaybarScripts.sh --btop",
+},
+
+"backlight#screen": {
+	"device": "intel_backlight",
+	"format": "{icon} {percent}%",
+	"format-icons": ["󰃞", "󰃟", "󰃠"],
+	"tooltip-format": "Screen brightness {percent}% (scroll to change)",
+	"on-scroll-up": "$HOME/.config/hypr/scripts/Brightness.sh --inc",
+	"on-scroll-down": "$HOME/.config/hypr/scripts/Brightness.sh --dec",
+	"smooth-scrolling-threshold": 1,
+},
+
+"battery#bar": {
+	"states": { "warning": 30, "critical": 15 },
+	"format": "{icon} {capacity}%",
+	"format-charging": "󰂄 {capacity}%",
+	"format-plugged": "󰚥 {capacity}%",
+	"format-full": "󰚥 {capacity}%",
+	"format-icons": ["󰂎", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
+	"tooltip-format": "{timeTo}  ·  {power:.1f} W",
+},
+
+"pulseaudio#bar": {
+	"format": "{icon} {volume}%",
+	"format-bluetooth": "󰂰 {volume}%",
+	"format-muted": "󰖁 muted",
+	"format-icons": { "default": ["󰕿", "󰖀", "󰕾"], "headphone": "󰋋" },
+	"scroll-step": 5.0,
+	"on-click": "$HOME/.config/hypr/scripts/Volume.sh --toggle",
+	"on-click-right": "pavucontrol -t 3",
+	"on-scroll-up": "$HOME/.config/hypr/scripts/Volume.sh --inc",
+	"on-scroll-down": "$HOME/.config/hypr/scripts/Volume.sh --dec",
+	"tooltip-format": "{desc}  ·  {volume}%\nClick: mute   Right click: mixer",
+	"smooth-scrolling-threshold": 1,
+},
+
+"pulseaudio/slider#bar": {
+	"min": 0,
+	"max": 100,
+	"orientation": "horizontal",
+},
+
+"group/volume": {
+	"orientation": "inherit",
+	"drawer": {
+		"transition-duration": 300,
+		"children-class": "volume-slider",
+		"transition-left-to-right": false,
+	},
+	"modules": ["pulseaudio#bar", "pulseaudio/slider#bar"],
+},
+
+"custom/launcher": {
+	"format": "",
+	"tooltip-format": "Apps",
+	"on-click": "pkill rofi || rofi -show drun -modi drun,filebrowser,run,window -config $HOME/.config/hypr/rofi/config.rasi",
+},
+
+"custom/power#bar": {
+	"format": "⏻",
+	"tooltip-format": "Power menu",
+	"on-click": "$HOME/.config/hypr/scripts/Wlogout.sh",
+},
+
+"bluetooth#bar": {
+	"format": "󰂯",
+	"format-disabled": "󰂲",
+	"format-off": "󰂲",
+	"format-connected": "󰂱",
+	"tooltip-format": "Bluetooth {status}",
+	"tooltip-format-connected": "{device_enumerate}",
+	"tooltip-format-enumerate-connected": "{device_alias}",
+	"tooltip-format-enumerate-connected-battery": "{device_alias}  {device_battery_percentage}%",
+	"on-click": "blueman-manager",
+},
+
+"network#bar": {
+	"format-wifi": "{icon}",
+	"format-ethernet": "󰈀",
+	"format-disconnected": "󰤮",
+	"format-linked": "󰤮",
+	"format-icons": ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"],
+	"tooltip-format-wifi": "{essid}  ·  {signalStrength}%\n{ipaddr}",
+	"tooltip-format-ethernet": "{ifname}  ·  {ipaddr}",
+	"tooltip-format-disconnected": "Disconnected",
+	"on-click": "nm-connection-editor",
+	"on-click-right": "$HOME/.config/hypr/scripts/WaybarScripts.sh --nmtui",
+},
+
+"custom/notifications": {
+	"return-type": "json",
+	"exec-if": "which swaync-client",
+	"exec": "swaync-client -swb",
+	"format": "{icon}{text}",
+	"format-icons": {
+		"notification": "󰂜 ",
+		"none": "󰂚",
+		"dnd-notification": "󰂛 ",
+		"dnd-none": "󰂛",
+		"inhibited-notification": "󰂜 ",
+		"inhibited-none": "󰂚",
+		"dnd-inhibited-notification": "󰂛 ",
+		"dnd-inhibited-none": "󰂛",
+	},
+	"tooltip-format": "Click: notifications   Right click: do not disturb",
+	"on-click": "sleep 0.1 && swaync-client -t -sw",
+	"on-click-right": "swaync-client -d -sw",
+	"escape": true,
+},
+
 "hyprland/workspaces#apps": {
 	"all-outputs": false,
 	"sort-by-number": true,

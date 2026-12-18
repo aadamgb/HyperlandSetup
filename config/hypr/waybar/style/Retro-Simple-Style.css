@@ -275,3 +275,117 @@ window#waybar.bottombar #taskbar button.active {
   background: alpha(@foreground, 0.11);
   border: none;
 }
+
+/* ---------------------------------------------------------------
+   Top bar rebuild (added 2026-12-18): static modules, no drawers
+   except volume, clock opens the calendar popup.
+   --------------------------------------------------------------- */
+window#waybar.topbar {
+  background: alpha(@background, 0.88);
+  border-bottom: 1px solid alpha(@foreground, 0.06);
+}
+
+window#waybar.topbar #custom-launcher,
+window#waybar.topbar #cpu,
+window#waybar.topbar #memory,
+window#waybar.topbar #temperature,
+window#waybar.topbar #mpris,
+window#waybar.topbar #backlight,
+window#waybar.topbar #pulseaudio,
+window#waybar.topbar #battery,
+window#waybar.topbar #custom-nightlight,
+window#waybar.topbar #custom-power,
+window#waybar.topbar #clock {
+  padding: 0 10px;
+  margin: 4px 1px;
+  border: none;
+  border-radius: 2px;
+  background: transparent;
+  color: @foreground;
+  box-shadow: none;
+}
+
+window#waybar.topbar #custom-launcher { padding: 0 12px; font-size: 16px; }
+
+window#waybar.topbar #cpu,
+window#waybar.topbar #memory,
+window#waybar.topbar #temperature {
+  color: @dim;
+}
+
+window#waybar.topbar #temperature.critical { color: @red; }
+window#waybar.topbar #battery.warning:not(.charging) { color: @yellow; }
+window#waybar.topbar #battery.critical:not(.charging) { color: @red; }
+window#waybar.topbar #battery.charging { color: green; }
+window#waybar.topbar #pulseaudio.muted { color: @dim; }
+
+window#waybar.topbar #clock { font-weight: bold; padding: 0 14px; }
+
+window#waybar.topbar #custom-launcher:hover,
+window#waybar.topbar #cpu:hover,
+window#waybar.topbar #memory:hover,
+window#waybar.topbar #temperature:hover,
+window#waybar.topbar #backlight:hover,
+window#waybar.topbar #pulseaudio:hover,
+window#waybar.topbar #battery:hover,
+window#waybar.topbar #custom-nightlight:hover,
+window#waybar.topbar #custom-power:hover,
+window#waybar.topbar #clock:hover {
+  background: alpha(@foreground, 0.07);
+}
+
+window#waybar.topbar #custom-power:hover { color: @red; }
+
+/* volume slider (the only drawer) */
+window#waybar.topbar #pulseaudio-slider { padding: 0 6px 0 2px; }
+window#waybar.topbar #pulseaudio-slider slider {
+  min-height: 0; min-width: 0; opacity: 0;
+  background: transparent; border: none; box-shadow: none;
+}
+window#waybar.topbar #pulseaudio-slider trough {
+  min-height: 4px; min-width: 90px;
+  border-radius: 2px;
+  background: alpha(@foreground, 0.12);
+}
+window#waybar.topbar #pulseaudio-slider highlight {
+  min-height: 4px;
+  border-radius: 2px;
+  background: green;
+}
+
+/* bottom bar right side: tray, bluetooth, wifi, notifications */
+window#waybar.bottombar #tray,
+window#waybar.bottombar #bluetooth,
+window#waybar.bottombar #network,
+window#waybar.bottombar #custom-notifications,
+window#waybar.bottombar #custom-worklayout {
+  padding: 0 9px;
+  margin: 4px 1px;
+  border: none;
+  border-radius: 2px;
+  background: transparent;
+  color: @foreground;
+}
+
+window#waybar.bottombar #bluetooth.disabled,
+window#waybar.bottombar #bluetooth.off,
+window#waybar.bottombar #network.disconnected { color: @dim; }
+
+window#waybar.bottombar #bluetooth:hover,
+window#waybar.bottombar #network:hover,
+window#waybar.bottombar #custom-notifications:hover,
+window#waybar.bottombar #custom-worklayout:hover {
+  background: alpha(@foreground, 0.07);
+}
+
+window#waybar.bottombar #custom-notifications { margin-right: 6px; padding: 0 11px; }
+window#waybar.bottombar #custom-notifications.notification,
+window#waybar.bottombar #custom-notifications.inhibited-notification {
+  color: #3fbf3f;
+  background: alpha(@foreground, 0.05);
+  font-weight: bold;
+}
+window#waybar.bottombar #custom-notifications.dnd-none,
+window#waybar.bottombar #custom-notifications.dnd-notification,
+window#waybar.bottombar #custom-notifications.dnd-inhibited-none,
+window#waybar.bottombar #custom-notifications.dnd-inhibited-notification { color: @dim; }

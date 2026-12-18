@@ -21,25 +21,19 @@
     "gtk-layer-shell": true,
     "reload_style_on_change": true,
     "modules-left": [
-	"custom/separator#blank",
-	"custom/hypr_layout",
-	"custom/separator#blank",
-      "group/app_drawer",
-      "keyboard-state",
-      "clock",
-      "bluetooth",
-      "network",
+      "custom/launcher",
+      "cpu#bar",
+      "memory#bar",
+      "temperature#cpu",
     ],
-    "modules-center": ["hyprland/submap", "hyprland/window"],
-"modules-right": [
+    "modules-center": ["hyprland/submap", "clock#cal"],
+    "modules-right": [
       "mpris",
-      "battery",
-      "backlight",
-      "pulseaudio",
-      "group/mobo_drawer", 
-      "idle_inhibitor",
+      "backlight#screen",
+      "group/volume",
+      "battery#bar",
       "custom/nightlight",
-      "group/power"
+      "custom/power#bar",
     ],
 
 },
@@ -63,6 +57,6 @@
     "reload_style_on_change": true,
     "modules-left": ["hyprland/workspaces#apps"],
     "modules-center": ["hyprland/submap", "wlr/taskbar#icons"],
-    "modules-right": ["tray", "custom/updater", "group/notify", "custom/worklayout"],
+    "modules-right": ["tray", "custom/worklayout", "bluetooth#bar", "network#bar", "custom/notifications"],
   }
 ]

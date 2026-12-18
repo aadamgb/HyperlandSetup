@@ -27,6 +27,7 @@ plus my own changes.
 - Settings restored from the pre-Lua setup (es keyboard, VRR, master layout, gestures): `UserConfigs/user_settings.lua`
 - Window rules (ignore app maximize requests): `UserConfigs/user_window_rules.lua`
 - Waybar: colored workspace icons + icon taskbar in `config/hypr/waybar/UserModules`, bottom-bar styling at the end of `waybar/style/Retro-Simple-Style.css`
+- Top bar (static modules, CPU temp from coretemp) + calendar popup: `config/ags-calendar/` (ags -b kcal), started from `UserConfigs/user_startup.lua`
 - Own scripts: `UserScripts/WorkLayout.sh`, `scripts/mrs_layout.sh`, `UserScripts/MonitorWorkspaces.py`
 
 Not included: `~/.config/nvim` (it is its own git repo).

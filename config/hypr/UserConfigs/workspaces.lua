@@ -11,8 +11,7 @@
 hl.workspace_rule({
     workspace = "1",
     monitor = "eDP-1",
-    default = true,
-})
+    default = true,, layout = "dwindle"})
 
 hl.workspace_rule({
     workspace = "4",

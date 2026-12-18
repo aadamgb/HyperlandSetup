@@ -48,6 +48,8 @@ local exec_once = user_startup_helper.exec_once
 local startup_commands = {
   "python3 /home/adamgb/.config/hypr/UserScripts/MonitorWorkspaces.py",
   "ags",
+  -- Calendar popup for the waybar clock (Monday-first weeks via en_GB dates)
+  "env LC_TIME=en_GB.UTF-8 ags -b kcal -c $HOME/.config/ags-calendar/config.js",
 }
 
 local function run_startup_commands()
