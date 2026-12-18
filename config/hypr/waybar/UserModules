@@ -189,15 +189,18 @@
 	"format-window-separator": "  ",
 	"window-rewrite-default": "<span color='#7f849c'></span>",
 	"window-rewrite": {
-		"class<com\\.anthropic\\.Claude|[Cc]laude>": "<span color='#D97757' font_family='DejaVu Sans'>✻</span>",
-		"class<firefox|firefox_firefox|org\\.mozilla\\.firefox>": "<span color='#FF7139'>󰈹</span>",
-		"class<kitty|kitty-dropterm>": "<span color='#A6E3A1'></span>",
-		"class<obsidian>": "<span color='#A882FF'>󱓧</span>",
-		"class<teams-for-linux|[Tt]eams>": "<span color='#7B83EB'>󰊻</span>",
-		"class<[Cc]ode|code-url-handler|VSCodium|codium>": "<span color='#3FA7F5'>󰨞</span>",
-		"class<thunar|[Tt]hunar|org\\.gnome\\.Nautilus>": "<span color='#E5C07B'></span>",
+		"class<.*[Cc]laude.*>": "<span color='#D97757' font_family='DejaVu Sans'>✻</span>",
+		"class<.*[Ff]irefox.*>": "<span color='#FF7139'>󰈹</span>",
+		"class<.*kitty.*>": "<span color='#A6E3A1'></span>",
+		"class<.*[Oo]bsidian.*>": "<span color='#A882FF'>󱓧</span>",
+		"class<.*[Tt]eams.*>": "<span color='#7B83EB'>󰊻</span>",
+		"class<.*([Cc]ode|[Cc]odium).*>": "<span color='#3FA7F5'>󰨞</span>",
+		"class<.*([Tt]hunar|[Nn]autilus).*>": "<span color='#E5C07B'></span>",
+		"class<.*[Ss]team.*>": "<span color='#66C0F4'>󰓓</span>",
+		"class<.*[Zz]otero.*>": "<span color='#CC2936'>󰈙</span>",
+		"class<.*[Tt]hunderbird.*>": "<span color='#3A8FE0'>󰇮</span>",
 		"class<rviz2>": "<span color='#61AFEF'>󰍹</span>",
-		"class<Gazebo GUI|gz-sim|gazebo>": "<span color='#E06C75'>󰋖</span>"
+		"class<.*([Gg]azebo|gz-sim).*>": "<span color='#E06C75'>󰋖</span>"
 	}
 },
 
