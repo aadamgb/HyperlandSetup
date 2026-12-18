@@ -151,3 +151,44 @@ for _, dir in ipairs({ "left", "right", "up", "down" }) do
   unbind("SUPER", dir)
   bind("SUPER", dir, function() smart_focus(dir) end, { description = "focus " .. dir })
 end
+
+-- Close the power menu (wlogout) when clicking outside its buttons. wlogout has
+-- no click-outside handling and its layer covers the whole screen, so this
+-- non-consuming left-click bind (clicks still reach apps) checks for the wlogout
+-- layer and closes it when the click lands in the margins around the cards.
+-- Margins are read from ~/.config/wlogout/.theme_flags. (2026-12-18)
+local function wlogout_margins()
+  local m = { L = 0, R = 0, T = 0, B = 0 }
+  local f = io.open((os.getenv("HOME") or "") .. "/.config/wlogout/.theme_flags", "r")
+  if f then
+    local flags = f:read("*a") or ""
+    f:close()
+    for k, v in flags:gmatch("%-([LRTB])%s+(%d+)") do m[k] = tonumber(v) end
+  end
+  return m
+end
+
+local function is_wlogout(pid)
+  local f = pid and io.open("/proc/" .. tostring(pid) .. "/comm", "r")
+  if not f then return false end
+  local comm = (f:read("*l") or "")
+  f:close()
+  return comm == "wlogout"
+end
+
+local function wlogout_click_outside()
+  for _, layer in ipairs(hl.get_layers and hl.get_layers({ namespace = "gtk-layer-shell" }) or {}) do
+    if layer.mapped ~= false and is_wlogout(layer.pid) then
+      local cur = hl.get_cursor_pos and hl.get_cursor_pos()
+      local cx, cy = tonumber(cur and (cur.x or cur[1])), tonumber(cur and (cur.y or cur[2]))
+      if not cx then return end
+      local m = wlogout_margins()
+      local inside = cx >= layer.x + m.L and cx <= layer.x + layer.w - m.R
+                 and cy >= layer.y + m.T and cy <= layer.y + layer.h - m.B
+      if not inside then hl.dispatch(hl.dsp.exec_cmd("pkill -x wlogout")) end
+      return
+    end
+  end
+end
+USER_WLOGOUT_CLICK = wlogout_click_outside -- test: hyprctl eval 'USER_WLOGOUT_CLICK()'
+hl.bind("mouse:272", wlogout_click_outside, { non_consuming = true, description = "close power menu on outside click" })
