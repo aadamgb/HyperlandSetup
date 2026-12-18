@@ -70,3 +70,84 @@ local unbind = user_keybinds_helper.unbind
 
 -- Converted from UserKeybinds.conf
 bind("SUPER", "L", exec_cmd("$HOME/.config/hypr/scripts/LockScreen.sh"), { description = "lock screen" })
+
+-- Directional focus with SUPER+arrows, as in the pre-Lua setup (movefocus l/r/u/d).
+-- Upstream's "layout-aware" version cycles windows in dwindle, and Hyprland 0.57's
+-- hl.dsp.focus({ direction }) jumps to some other window when nothing lies in that
+-- direction. This picks the nearest window that is really in that direction
+-- (overlapping on the other axis), then the monitor that way, else does nothing.
+-- (2026-12-18)
+local function xywh(t, size)
+  if type(t) ~= "table" then return 0, 0 end
+  if size then return tonumber(t.x or t.w or t[1]) or 0, tonumber(t.y or t.h or t[2]) or 0 end
+  return tonumber(t.x or t[1]) or 0, tonumber(t.y or t[2]) or 0
+end
+
+local function box(win)
+  local x, y = xywh(win.at)
+  local w, h = xywh(win.size, true)
+  return { l = x, t = y, r = x + w, b = y + h }
+end
+
+local function overlap(a1, a2, b1, b2)
+  return math.min(a2, b2) - math.max(a1, b1)
+end
+
+-- distance from a to b along dir, and overlap on the other axis
+local function relation(a, b, dir)
+  if dir == "right" then return b.l - a.r, overlap(a.t, a.b, b.t, b.b) end
+  if dir == "left"  then return a.l - b.r, overlap(a.t, a.b, b.t, b.b) end
+  if dir == "down"  then return b.t - a.b, overlap(a.l, a.r, b.l, b.r) end
+  return a.t - b.b, overlap(a.l, a.r, b.l, b.r) -- up
+end
+
+local function monitor_box(m)
+  local x = tonumber(m.x) or select(1, xywh(m.position)) or 0
+  local y = tonumber(m.y) or select(2, xywh(m.position)) or 0
+  local s = tonumber(m.scale) or 1
+  return { l = x, t = y, r = x + (tonumber(m.width) or 0) / s, b = y + (tonumber(m.height) or 0) / s }
+end
+
+local function focus_monitor_towards(dir)
+  local cur = hl.get_active_monitor and hl.get_active_monitor()
+  if not cur then return end
+  local a, best, best_d = monitor_box(cur), nil, nil
+  for _, m in ipairs(hl.get_monitors and hl.get_monitors() or {}) do
+    if m.name ~= cur.name and m.enabled ~= false then
+      local d, ov = relation(a, monitor_box(m), dir)
+      if d >= -1 and ov > 0 and (not best_d or d < best_d) then best, best_d = m, d end
+    end
+  end
+  if best then hl.dispatch(hl.dsp.focus({ monitor = best.name })) end
+end
+
+local function smart_focus(dir)
+  local active = hl.get_active_window and hl.get_active_window()
+  if not active or not active.workspace then return focus_monitor_towards(dir) end
+  local a, best, best_key = box(active), nil, nil
+  for _, w in ipairs(hl.get_windows({ workspace = active.workspace.id }) or {}) do
+    if w.address ~= active.address and w.mapped and not w.hidden then
+      local d, ov = relation(a, box(w), dir)
+      if d >= -1 and ov > 0 then
+        -- nearest first, then most recently focused, then largest shared edge
+        local key = { d, tonumber(w.focus_history_id) or 1e9, -ov }
+        local better = not best_key
+          or key[1] < best_key[1]
+          or (key[1] == best_key[1] and (key[2] < best_key[2]
+          or (key[2] == best_key[2] and key[3] < best_key[3])))
+        if better then best, best_key = w, key end
+      end
+    end
+  end
+  if best then
+    hl.dispatch(hl.dsp.focus({ window = "address:" .. best.address }))
+  else
+    focus_monitor_towards(dir)
+  end
+end
+
+USER_SMART_FOCUS = smart_focus -- callable via: hyprctl eval 'USER_SMART_FOCUS("left")'
+for _, dir in ipairs({ "left", "right", "up", "down" }) do
+  unbind("SUPER", dir)
+  bind("SUPER", dir, function() smart_focus(dir) end, { description = "focus " .. dir })
+end
