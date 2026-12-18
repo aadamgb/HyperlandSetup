@@ -8,20 +8,35 @@
     border: 1px solid rgba(255, 255, 255, 0.10);
     border-radius: 2px;
     padding: 0;
-    transition: border-color 120ms ease, box-shadow 120ms ease;
+    opacity: 0.55;
+    transition: opacity 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
 }
+.desk.dist-1 { opacity: 0.85; }
 .desk.selected {
+    opacity: 1;
     border-color: green;
     box-shadow: 0 0 0 2px green;
 }
 
+/* zoom: the selected desktop is large, neighbours step down */
 .shot {
+    min-width: 200px;
+    min-height: 125px;
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
     background-color: rgba(255, 255, 255, 0.03);
+    transition: min-width 220ms ease, min-height 220ms ease;
 }
+.dist-1 .shot { min-width: 300px; min-height: 188px; }
+.dist-0 .shot { min-width: 820px; min-height: 512px; }
 .shot.none { background-color: rgba(255, 255, 255, 0.04); }
+
+/* names only on the zoomed card */
+
+
+
+.middle { margin: 0 18px; }
 
 .label {
     padding: 7px 10px;
@@ -29,10 +44,8 @@
     border-top: 1px solid rgba(255, 255, 255, 0.07);
     color: #e6e1d6;
 }
-.big .label { padding: 9px 14px; }
 
 .num   { font-weight: bold; font-size: 1.05em; margin-right: 4px; }
-.big .num { font-size: 1.25em; }
 .names { font-size: 0.85em; color: rgba(230, 225, 214, 0.70); margin-left: 6px; }
 .here  { font-size: 0.75em; color: #3fbf3f; }
 

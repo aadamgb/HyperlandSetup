@@ -61,8 +61,11 @@ const collect = () => {
 };
 
 const SNAP_DIR = `${GLib.get_user_runtime_dir()}/desktop-snapshots`;
-const BIG_W = 1060, BIG_H = 662;      // 16:10, current desktop
-const SMALL_W = 250, SMALL_H = 156;   // other desktops
+const NEIGHBOURS = 2;   // how many desktops to show on each side of the selected one
+
+const AppIcon = (a, size) => a.icon.startsWith('/')
+    ? Widget.Box({ class_name: 'file-icon', css: `min-width:${size}px;min-height:${size}px;background-size:${size}px ${size}px;background-image:url("file://${a.icon}");` })
+    : Widget.Icon({ icon: a.icon, size });
 
 const snapshotFor = id => {
     try {
@@ -78,71 +81,101 @@ const snapshotFor = id => {
     } catch (_) { return null; }
 };
 
-const AppIcon = (a, size) => a.icon.startsWith('/')
-    ? Widget.Box({ class_name: 'file-icon', css: `min-width:${size}px;min-height:${size}px;background-size:${size}px ${size}px;background-image:url("file://${a.icon}");` })
-    : Widget.Icon({ icon: a.icon, size });
-
-const Preview = (d, index, big) => {
-    const w = big ? BIG_W : SMALL_W, h = big ? BIG_H : SMALL_H;
+// One card per desktop. Size comes from the CSS class (dist-0 = selected,
+// dist-1/dist-2 = neighbours), so changing the selection animates the zoom.
+const Card = (d, index) => {
     const snap = snapshotFor(d.id);
     const shotProps = {
         class_name: snap ? 'shot' : 'shot none',
-        css: `min-width:${w}px;min-height:${h}px;` + (snap ? `background-image:url("file://${snap}");` : ''),
+        css: snap ? `background-image:url("file://${snap}");` : '',
     };
     if (!snap) shotProps.child = Widget.Box({ hpack: 'center', vpack: 'center', hexpand: true, spacing: 10,
-        children: d.apps.slice(0, 4).map(a => AppIcon(a, big ? 48 : 28)) });
-    const shot = Widget.Box(shotProps);
-    const label = Widget.Box({
-        class_name: 'label',
-        spacing: 8,
-        children: [
-            Widget.Label({ class_name: 'num', label: `${d.id}` }),
-            ...d.apps.slice(0, big ? 6 : 4).map(a => AppIcon(a, big ? 20 : 16)),
-            Widget.Label({ class_name: 'names', hexpand: true, xalign: 0, truncate: 'end',
-                label: big ? d.apps.map(a => a.name).join('  ·  ') : '' }),
-            Widget.Label({ class_name: 'here', label: d.active ? 'current' : '' }),
-        ],
-    });
-    return Widget.Button({
-        class_name: big ? 'desk big' : 'desk small',
+        children: d.apps.slice(0, 4).map(a => AppIcon(a, 34)) });
+    const names = Widget.Label({ class_name: 'names', hexpand: true, xalign: 0, truncate: 'end',
+        label: d.apps.map(a => a.name).join('  ·  ') });
+    const here = Widget.Label({ class_name: 'here', label: d.active ? 'current' : '' });
+    const btn = Widget.Button({
+        class_name: 'desk',
+        vpack: 'center',
         cursor: 'pointer',
-        on_clicked: () => goTo(d.id),
-        on_hover: () => { selected.value = index; },
-        setup: self => self.hook(selected, () => self.toggleClassName('selected', selected.value === index)),
-        child: Widget.Box({ vertical: true, children: [shot, label] }),
+        on_clicked: () => (selected.value === index ? goTo(d.id) : (selected.value = index)),
+        child: Widget.Box({
+            vertical: true,
+            children: [
+                Widget.Box(shotProps),
+                Widget.Box({
+                    class_name: 'label',
+                    spacing: 8,
+                    children: [
+                        Widget.Label({ class_name: 'num', label: `${d.id}` }),
+                        ...d.apps.slice(0, 5).map(a => AppIcon(a, 16)),
+                        names,
+                        here,
+                    ],
+                }),
+            ],
+        }),
     });
+    btn._details = [names, here];
+    return btn;
 };
 
-const bigSlot = Widget.Box({ hpack: 'center' });
-const smallRow = Widget.Box({ class_name: 'small-row', hpack: 'center', spacing: 14 });
+let cards = [];
+const left = Widget.Box({ class_name: 'side left', hpack: 'end', spacing: 16 });
+const middle = Widget.Box({ class_name: 'middle' });
+const right = Widget.Box({ class_name: 'side right', hpack: 'start', spacing: 16 });
+const carousel = Widget.CenterBox({
+    class_name: 'carousel',
+    hexpand: true,
+    start_widget: left,
+    center_widget: middle,
+    end_widget: right,
+});
 const empty = Widget.Label({ class_name: 'empty', label: 'No open apps' });
+
+const DIST = ['dist-0', 'dist-1', 'dist-2'];
+const layout = () => {
+    const s = selected.value;
+    for (const box of [left, middle, right])
+        for (const ch of box.children) box.remove(ch);
+    cards.forEach((card, i) => {
+        const dist = Math.abs(i - s);
+        DIST.forEach((c, k) => card.toggleClassName(c, dist === k));
+        card.toggleClassName('selected', dist === 0);
+        for (const w of card._details) w.visible = dist === 0;
+        if (dist > NEIGHBOURS) return;
+        (i < s ? left : i > s ? right : middle).add(card);
+    });
+    for (const box of [left, middle, right]) box.show_all();
+    cards.forEach((card, i) => { for (const w of card._details) w.visible = i === s; });
+};
 
 const render = () => {
     collect();
     let cur = desktops.findIndex(d => d.active);
-    if (cur < 0) cur = 0;
-    selected.value = cur;
-    if (!desktops.length) { bigSlot.child = empty; smallRow.children = []; return; }
-    bigSlot.child = Preview(desktops[cur], cur, true);
-    smallRow.children = desktops.map((d, i) => i === cur ? null : Preview(d, i, false)).filter(Boolean);
+    selected.value = cur < 0 ? 0 : cur;
+    for (const c of cards) c.destroy();
+    cards = desktops.map(Card);
+    for (const box of [left, middle, right]) for (const ch of box.children) box.remove(ch);
+    if (!desktops.length) { middle.add(empty); middle.show_all(); return; }
+    layout();
 };
 
 const move = step => {
     if (!desktops.length) return;
     selected.value = (selected.value + step + desktops.length) % desktops.length;
+    layout();
 };
 const openSelected = () => { if (desktops[selected.value]) goTo(desktops[selected.value].id); };
 
 const content = Widget.Box({
     vertical: true,
-    hpack: 'center',
     vpack: 'center',
     hexpand: true,
     vexpand: true,
-    spacing: 22,
+    spacing: 26,
     children: [
-        bigSlot,
-        smallRow,
+        carousel,
         Widget.Label({ class_name: 'hint', hpack: 'center', label: '←/→ move   Enter open   1–9 jump   Esc close' }),
     ],
 });
