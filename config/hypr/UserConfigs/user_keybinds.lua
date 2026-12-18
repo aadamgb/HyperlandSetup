@@ -199,8 +199,9 @@ local LAUNCHER = "pkill -x rofi || rofi -show drun -config $HOME/.config/hypr/ro
 unbind("SUPER", "D")
 bind("SUPER", "D", exec_cmd(LAUNCHER), { description = "app launcher" })
 
--- SUPER+A: desktop switcher (only desktops with windows), AGS instance "kdesk".
+-- SUPER+A: desktop overview (current desktop large, other occupied desktops as previews),
+-- AGS instance "kdesk"; snapshots from UserScripts/DesktopSnapshots.py.
 -- Starts it on first use if it is not running yet. (2026-12-18)
-local DESKTOPS = "ags -b kdesk -t desktops || (setsid -f ags -b kdesk -c $HOME/.config/ags-desktops/config.js && sleep 1.5 && ags -b kdesk -t desktops)"
+local DESKTOPS = "ags -b kdesk -r 'openOverview()' || (setsid -f ags -b kdesk -c $HOME/.config/ags-desktops/config.js && sleep 1.5 && ags -b kdesk -r 'openOverview()')"
 unbind("SUPER", "A")
 bind("SUPER", "A", exec_cmd(DESKTOPS), { description = "desktop switcher" })

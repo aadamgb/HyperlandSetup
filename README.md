@@ -28,7 +28,7 @@ plus my own changes.
 - Window rules (ignore app maximize requests): `UserConfigs/user_window_rules.lua`
 - Waybar: colored workspace icons + icon taskbar in `config/hypr/waybar/UserModules`, bottom-bar styling at the end of `waybar/style/Retro-Simple-Style.css`
 - Top bar (static modules, CPU temp from coretemp) + calendar popup: `config/ags-calendar/` (ags -b kcal), started from `UserConfigs/user_startup.lua`
-- Desktop switcher (SUPER+A, only occupied desktops): `config/ags-desktops/` (ags -b kdesk)
+- Desktop overview (SUPER+A: current desktop large, other occupied desktops as previews): `config/ags-desktops/` (ags -b kdesk) + snapshot watcher `config/hypr/UserScripts/DesktopSnapshots.py` (snapshots in $XDG_RUNTIME_DIR, RAM only)
 - Own scripts: `UserScripts/WorkLayout.sh`, `scripts/mrs_layout.sh`, `UserScripts/MonitorWorkspaces.py`
 
 ## Outside ~/.config

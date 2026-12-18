@@ -1,9 +1,12 @@
-// Desktop switcher (SUPER+A): one row of cards, only desktops that have windows.
+// Desktop overview (SUPER+A): the current desktop large in the center, the other
+// desktops that have windows as smaller previews below. Only occupied desktops.
+// Previews come from ~/.config/hypr/UserScripts/DesktopSnapshots.py (RAM only).
 // Run:    ags -b kdesk -c ~/.config/ags-desktops/config.js
-// Toggle: ags -b kdesk -t desktops
+// Toggle: ags -b kdesk -r 'openOverview()'   (takes a fresh snapshot first)
 // Keys: Left/Right or Tab/Shift+Tab move, Enter opens, 1-9/0 jump, Esc closes.
 // Clicking outside the cards closes it.
 import GLib from 'gi://GLib';
+import Gio from 'gi://Gio';
 const hyprland = await Service.import('hyprland');
 const applications = await Service.import('applications');
 
@@ -55,63 +58,73 @@ const collect = () => {
         active: id === activeId,
         apps: [...apps.entries()].map(([cls, count]) => ({ ...appFor(cls), count })),
     }));
-    const cur = desktops.findIndex(d => d.active);
-    selected.value = desktops.length ? (cur >= 0 ? (cur + 1) % desktops.length : 0) : 0;
 };
 
-const Card = (d, index) => Widget.Button({
-    class_name: 'card',
-    cursor: 'pointer',
-    on_clicked: () => goTo(d.id),
-    on_hover: () => { selected.value = index; },
-    setup: self => self.hook(selected, () => {
-        self.toggleClassName('selected', selected.value === index);
-        self.toggleClassName('current', d.active);
-    }),
-    child: Widget.Box({
-        vertical: true,
-        class_name: 'card-body',
-        children: [
-            Widget.Box({
-                class_name: 'card-head',
-                children: [
-                    Widget.Label({ class_name: 'num', label: `${d.id}`, xalign: 0, hexpand: true }),
-                    Widget.Label({ class_name: 'here', label: d.active ? 'current' : '', xalign: 1 }),
-                ],
-            }),
-            Widget.Box({
-                vertical: true,
-                class_name: 'apps',
-                vexpand: true,
-                children: [
-                    ...d.apps.slice(0, MAX_APPS).map(a => Widget.Box({
-                        class_name: 'app',
-                        children: [
-                            a.icon.startsWith('/')
-                                ? Widget.Box({ class_name: 'file-icon', css: `background-image: url("file://${a.icon}");` })
-                                : Widget.Icon({ icon: a.icon, size: 24 }),
-                            Widget.Label({
-                                class_name: 'app-name', label: a.name, xalign: 0,
-                                truncate: 'end', max_width_chars: 16, hexpand: true,
-                            }),
-                            Widget.Label({ class_name: 'count', label: a.count > 1 ? `×${a.count}` : '' }),
-                        ],
-                    })),
-                    ...(d.apps.length > MAX_APPS
-                        ? [Widget.Label({ class_name: 'more', xalign: 0, label: `+${d.apps.length - MAX_APPS} more` })]
-                        : []),
-                ],
-            }),
-        ],
-    }),
-});
+const SNAP_DIR = `${GLib.get_user_runtime_dir()}/desktop-snapshots`;
+const BIG_W = 1060, BIG_H = 662;      // 16:10, current desktop
+const SMALL_W = 250, SMALL_H = 156;   // other desktops
 
-const row = Widget.Box({ class_name: 'row', spacing: 10 });
+const snapshotFor = id => {
+    try {
+        const dir = Gio.File.new_for_path(SNAP_DIR);
+        const it = dir.enumerate_children('standard::name', Gio.FileQueryInfoFlags.NONE, null);
+        let best = null, info;
+        while ((info = it.next_file(null))) {
+            const n = info.get_name();
+            const m = n.match(/^ws-(\d+)-(\d+)\.png$/);
+            if (m && Number(m[1]) === id && (!best || m[2] > best.ts)) best = { ts: m[2], path: `${SNAP_DIR}/${n}` };
+        }
+        return best && best.path;
+    } catch (_) { return null; }
+};
+
+const AppIcon = (a, size) => a.icon.startsWith('/')
+    ? Widget.Box({ class_name: 'file-icon', css: `min-width:${size}px;min-height:${size}px;background-size:${size}px ${size}px;background-image:url("file://${a.icon}");` })
+    : Widget.Icon({ icon: a.icon, size });
+
+const Preview = (d, index, big) => {
+    const w = big ? BIG_W : SMALL_W, h = big ? BIG_H : SMALL_H;
+    const snap = snapshotFor(d.id);
+    const shotProps = {
+        class_name: snap ? 'shot' : 'shot none',
+        css: `min-width:${w}px;min-height:${h}px;` + (snap ? `background-image:url("file://${snap}");` : ''),
+    };
+    if (!snap) shotProps.child = Widget.Box({ hpack: 'center', vpack: 'center', hexpand: true, spacing: 10,
+        children: d.apps.slice(0, 4).map(a => AppIcon(a, big ? 48 : 28)) });
+    const shot = Widget.Box(shotProps);
+    const label = Widget.Box({
+        class_name: 'label',
+        spacing: 8,
+        children: [
+            Widget.Label({ class_name: 'num', label: `${d.id}` }),
+            ...d.apps.slice(0, big ? 6 : 4).map(a => AppIcon(a, big ? 20 : 16)),
+            Widget.Label({ class_name: 'names', hexpand: true, xalign: 0, truncate: 'end',
+                label: big ? d.apps.map(a => a.name).join('  ·  ') : '' }),
+            Widget.Label({ class_name: 'here', label: d.active ? 'current' : '' }),
+        ],
+    });
+    return Widget.Button({
+        class_name: big ? 'desk big' : 'desk small',
+        cursor: 'pointer',
+        on_clicked: () => goTo(d.id),
+        on_hover: () => { selected.value = index; },
+        setup: self => self.hook(selected, () => self.toggleClassName('selected', selected.value === index)),
+        child: Widget.Box({ vertical: true, children: [shot, label] }),
+    });
+};
+
+const bigSlot = Widget.Box({ hpack: 'center' });
+const smallRow = Widget.Box({ class_name: 'small-row', hpack: 'center', spacing: 14 });
 const empty = Widget.Label({ class_name: 'empty', label: 'No open apps' });
 
 const render = () => {
     collect();
-    row.children = desktops.length ? desktops.map(Card) : [empty];
+    let cur = desktops.findIndex(d => d.active);
+    if (cur < 0) cur = 0;
+    selected.value = cur;
+    if (!desktops.length) { bigSlot.child = empty; smallRow.children = []; return; }
+    bigSlot.child = Preview(desktops[cur], cur, true);
+    smallRow.children = desktops.map((d, i) => i === cur ? null : Preview(d, i, false)).filter(Boolean);
 };
 
 const move = step => {
@@ -120,38 +133,33 @@ const move = step => {
 };
 const openSelected = () => { if (desktops[selected.value]) goTo(desktops[selected.value].id); };
 
-const panel = Widget.Box({
+const content = Widget.Box({
     vertical: true,
-    class_name: 'panel',
+    hpack: 'center',
+    vpack: 'center',
+    hexpand: true,
+    vexpand: true,
+    spacing: 22,
     children: [
-        Widget.Label({ class_name: 'title', label: 'Desktops', xalign: 0 }),
-        row,
-        Widget.Label({ class_name: 'hint', xalign: 0,
-            label: '←/→ move   Enter open   1–9 jump   Esc close' }),
+        bigSlot,
+        smallRow,
+        Widget.Label({ class_name: 'hint', hpack: 'center', label: '←/→ move   Enter open   1–9 jump   Esc close' }),
     ],
 });
 
 const win = Widget.Window({
     name: NAME,
     class_name: 'desktops-window',
+    css: 'background-color: rgba(8, 8, 9, 0.82);',
     anchor: ['top', 'bottom', 'left', 'right'],
     layer: 'overlay',
     exclusivity: 'ignore',
     keymode: 'exclusive',
     visible: false,
     child: Widget.EventBox({
-        on_primary_click: close,          // click outside the panel closes
+        on_primary_click: close,          // click on the backdrop closes
         on_secondary_click: close,
-        child: Widget.Box({
-            hpack: 'center',
-            vpack: 'center',
-            hexpand: true,
-            vexpand: true,
-            child: Widget.EventBox({         // swallow clicks on the panel itself
-                on_primary_click: () => true,
-                child: panel,
-            }),
-        }),
+        child: Widget.Box({ class_name: 'backdrop', hexpand: true, vexpand: true, css: 'background-color: rgba(8, 8, 9, 0.82);', child: content }),
     }),
     setup: self => {
         self.keybind('Escape', close);
@@ -166,6 +174,14 @@ const win = Widget.Window({
         self.hook(App, (_, name, visible) => { if (name === NAME && visible) render(); }, 'window-toggled');
     },
 });
+
+// Open: take a fresh snapshot of the visible desktop(s) first, then show.
+globalThis.openOverview = async () => {
+    if (App.getWindow(NAME).visible) { close(); return; }
+    await Utils.execAsync(['pkill', '-USR1', '-f', 'DesktopSnapshots.py']).catch(() => {});
+    await new Promise(r => setTimeout(r, 260));
+    App.openWindow(NAME);
+};
 
 // for testing from a shell: ags -b kdesk -r "desk.move(1)" etc.
 globalThis.desk = { move, openSelected, render, get selected() { return selected.value; }, get desktops() { return desktops; } };

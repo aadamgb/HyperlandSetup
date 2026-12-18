@@ -55,7 +55,8 @@ local startup_commands = {
   "ags",
   -- Calendar popup for the waybar clock (Monday-first weeks via en_GB dates)
   "env LC_TIME=en_GB.UTF-8 ags -b kcal -c $HOME/.config/ags-calendar/config.js",
-  -- Desktop switcher for SUPER+A
+  -- Desktop overview for SUPER+A, plus the watcher that keeps desktop snapshots
+  "python3 $HOME/.config/hypr/UserScripts/DesktopSnapshots.py",
   "ags -b kdesk -c $HOME/.config/ags-desktops/config.js",
 }
 
