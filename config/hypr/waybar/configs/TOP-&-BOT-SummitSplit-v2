@@ -32,7 +32,7 @@
       "group/brightness",
       "group/volume",
       "battery#bar",
-      "custom/nightlight",
+      "custom/nightlight#bar",
       "custom/power#bar",
     ],
 

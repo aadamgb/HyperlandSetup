@@ -105,6 +105,17 @@
 	"modules": ["pulseaudio#bar", "pulseaudio/slider#bar"],
 },
 
+"custom/nightlight#bar": {
+	"return-type": "json",
+	"exec": "$HOME/.config/hypr/scripts/Hyprsunset.sh status | jq -c '{text: \"\", alt: .class, class: .class, tooltip: .tooltip}'",
+	"signal": 9,
+	"interval": 15,
+	"format": "{icon}",
+	"format-icons": { "on": "󰖔", "off": "󰖔" },
+	"on-click": "$HOME/.config/hypr/scripts/Hyprsunset.sh toggle",
+	"tooltip": true,
+},
+
 "custom/launcher": {
 	"format": "",
 	"tooltip-format": "Apps",
