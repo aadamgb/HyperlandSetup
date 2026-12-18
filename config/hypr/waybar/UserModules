@@ -216,7 +216,7 @@
 	"signal": 10,
 	"format": "{}",
 	"escape": false,
-	"tooltip": true,
+	"tooltip": false,
 	"on-click": "python3 $HOME/.config/hypr/UserScripts/TaskGroups.py click 0",
 },
 
@@ -227,7 +227,7 @@
 	"signal": 10,
 	"format": "{}",
 	"escape": false,
-	"tooltip": true,
+	"tooltip": false,
 	"on-click": "python3 $HOME/.config/hypr/UserScripts/TaskGroups.py click 1",
 },
 
@@ -238,7 +238,7 @@
 	"signal": 10,
 	"format": "{}",
 	"escape": false,
-	"tooltip": true,
+	"tooltip": false,
 	"on-click": "python3 $HOME/.config/hypr/UserScripts/TaskGroups.py click 2",
 },
 
@@ -249,7 +249,7 @@
 	"signal": 10,
 	"format": "{}",
 	"escape": false,
-	"tooltip": true,
+	"tooltip": false,
 	"on-click": "python3 $HOME/.config/hypr/UserScripts/TaskGroups.py click 3",
 },
 
@@ -260,7 +260,7 @@
 	"signal": 10,
 	"format": "{}",
 	"escape": false,
-	"tooltip": true,
+	"tooltip": false,
 	"on-click": "python3 $HOME/.config/hypr/UserScripts/TaskGroups.py click 4",
 },
 
@@ -271,7 +271,7 @@
 	"signal": 10,
 	"format": "{}",
 	"escape": false,
-	"tooltip": true,
+	"tooltip": false,
 	"on-click": "python3 $HOME/.config/hypr/UserScripts/TaskGroups.py click 5",
 },
 
@@ -282,7 +282,7 @@
 	"signal": 10,
 	"format": "{}",
 	"escape": false,
-	"tooltip": true,
+	"tooltip": false,
 	"on-click": "python3 $HOME/.config/hypr/UserScripts/TaskGroups.py click 6",
 },
 
@@ -293,7 +293,7 @@
 	"signal": 10,
 	"format": "{}",
 	"escape": false,
-	"tooltip": true,
+	"tooltip": false,
 	"on-click": "python3 $HOME/.config/hypr/UserScripts/TaskGroups.py click 7",
 },
 
