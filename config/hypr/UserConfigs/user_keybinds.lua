@@ -192,3 +192,9 @@ local function wlogout_click_outside()
 end
 USER_WLOGOUT_CLICK = wlogout_click_outside -- test: hyprctl eval 'USER_WLOGOUT_CLICK()'
 hl.bind("mouse:272", wlogout_click_outside, { non_consuming = true, description = "close power menu on outside click" })
+
+-- SUPER+D: apps-only launcher with the minimal theme (no drun/files/run/window tabs).
+-- Press again to close. (2026-12-18)
+local LAUNCHER = "pkill -x rofi || rofi -show drun -config $HOME/.config/hypr/rofi/launcher-minimal.rasi"
+unbind("SUPER", "D")
+bind("SUPER", "D", exec_cmd(LAUNCHER), { description = "app launcher" })

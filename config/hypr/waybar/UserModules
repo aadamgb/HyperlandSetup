@@ -122,7 +122,7 @@
 "custom/launcher": {
 	"format": "",
 	"tooltip-format": "Apps",
-	"on-click": "pkill rofi || rofi -show drun -modi drun,filebrowser,run,window -config $HOME/.config/hypr/rofi/config.rasi",
+	"on-click": "pkill -x rofi || rofi -show drun -config $HOME/.config/hypr/rofi/launcher-minimal.rasi",
 },
 
 "custom/power#bar": {

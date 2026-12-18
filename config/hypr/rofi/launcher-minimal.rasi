@@ -1,0 +1,125 @@
+/* Minimal app launcher (SUPER+D), 2026-12-18.
+ * Apps only (drun), no mode tabs. Matches the bar/notifications:
+ * dark card, thin line, sharp corners, green accent.
+ * Kept outside themes/ because upstream replaces that folder on update. */
+
+configuration {
+    modi:                 "drun";
+    show-icons:           true;
+    icon-theme:           "Flat-Remix-Blue-Dark";
+    display-drun:         "";
+    drun-display-format:  "{name}";
+    font:                 "JetBrainsMono Nerd Font 12";
+    hover-select:         true;
+    me-select-entry:      "";
+    me-accept-entry:      "MousePrimary";
+}
+
+@import "~/.config/hypr/rofi/00-terminal.rasi"
+
+* {
+    bg:        rgba(17, 18, 19, 0.96);
+    bg-alt:    rgba(255, 255, 255, 0.05);
+    sel:       rgba(255, 255, 255, 0.09);
+    line:      rgba(255, 255, 255, 0.08);
+    fg:        #e6e1d6;
+    dim:       rgba(230, 225, 214, 0.55);
+    accent:    #008000;
+
+    background-color: transparent;
+    text-color:       @fg;
+}
+
+window {
+    width:            560px;
+    location:         center;
+    anchor:           center;
+    background-color: @bg;
+    border:           3px 0 0 0;
+    border-color:     @accent;
+    border-radius:    2px;
+    padding:          0;
+}
+
+mainbox {
+    children: [ inputbar, listview ];
+    border:       0 1px 1px 1px;
+    border-color: @line;
+    spacing:  0;
+    padding:  0;
+}
+
+inputbar {
+    children:         [ textbox-search, entry ];
+    padding:          14px 16px;
+    spacing:          12px;
+    background-color: @bg-alt;
+    border:           0 0 1px 0;
+    border-color:     @line;
+}
+
+textbox-search {
+    expand:     false;
+    str:        "󰍉";
+    text-color: @dim;
+}
+
+entry {
+    placeholder:       "Search apps";
+    placeholder-color: @dim;
+    cursor:            text;
+}
+
+listview {
+    border:       0;
+    lines:        8;
+    columns:      1;
+    fixed-height: true;
+    scrollbar:    false;
+    cycle:        true;
+    spacing:      2px;
+    padding:      8px;
+}
+
+element {
+    orientation:   horizontal;
+    padding:       8px 12px;
+    spacing:       14px;
+    border:        0 0 0 2px;
+    border-color:  transparent;
+    border-radius: 2px;
+    cursor:        pointer;
+}
+
+element normal.normal,
+element alternate.normal,
+element normal.active,
+element alternate.active,
+element normal.urgent,
+element alternate.urgent {
+    background-color: transparent;
+    text-color:       @fg;
+}
+
+element selected.normal,
+element selected.active,
+element selected.urgent {
+    text-color:       #ffffff;
+    background-color: @sel;
+    border-color:     @accent;
+}
+
+element-icon {
+    size:   26px;
+    cursor: inherit;
+}
+
+element-text {
+    text-color:     inherit;
+    vertical-align: 0.5;
+    font:           "JetBrainsMono Nerd Font 12";
+    cursor:         inherit;
+}
+
+
+message, textbox, mode-switcher, sidebar { enabled: false; }
