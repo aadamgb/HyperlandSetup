@@ -1,31 +1,31 @@
 {
     "label" : "lock",
     "action" : "$HOME/.config/hypr/scripts/LockScreen.sh",
-    "text" : "Lock",
+    "text" : "  Lock   ",
     "keybind" : "l"
 }
 {
     "label" : "reboot",
     "action" : "systemctl reboot",
-    "text" : "Reboot",
+    "text" : " Reboot  ",
     "keybind" : "r"
 }
 {
     "label" : "shutdown",
     "action" : "systemctl poweroff",
-    "text" : "Shutdown",
+    "text" : "Shutdown ",
     "keybind" : "s"
 }
 {
     "label" : "logout",
-    "action" : "hyprctl dispatch exit 0",
-    "text" : "Logout",
+    "action" : "$HOME/.config/hypr/scripts/Logout.sh",
+    "text" : " Logout  ",
     "keybind" : "e"
 }
 {
     "label" : "suspend",
     "action" : "systemctl suspend",
-    "text" : "Suspend",
+    "text" : " Suspend ",
     "keybind" : "u"
 }
 {

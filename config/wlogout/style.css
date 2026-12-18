@@ -1,88 +1,56 @@
-/* ----------- 💫 https://github.com/JaKooLit 💫 -------- */
-/* wallust-wlogout */
+/* Minimal power menu (2026-12-18): one row of sharp dark cards, monochrome
+   icons rendered from JetBrainsMono Nerd Font, green accent on hover.
+   Previous KooL style is in git history (~/dotfiles). */
 
-/* Importing wallust colors */
-@import '../../.config/waybar/wallust/colors-waybar.css';
+* {
+    font-family: "JetBrainsMono Nerd Font";
+    background-image: none;
+    box-shadow: none;
+    text-shadow: none;
+}
 
 window {
-    font-size: 24pt;
-    color: @foreground; /* text */
-    background-color: rgba(30, 30, 46, 0.8);
+    background-color: rgba(10, 10, 11, 0.82);
 }
 
 button {
+    color: rgba(230, 225, 214, 0.70);
+    font-size: 11pt;
+    background-color: rgba(17, 18, 19, 0.94);
     background-repeat: no-repeat;
-    background-position: center;
-    background-size: 20%;
-    background-color: rgba(200, 220, 255, 0);
-    animation: gradient_f 10s ease-in infinite;
-    transition: all 0.3s cubic-bezier(.55, 0.0, .28, 1.682), box-shadow 0.2s ease-in-out, background-color 0.2s ease-in-out;
-    border-radius: 80px;
-	border:0px;
-	outline-style: none;
+    background-position: center 38%;
+    background-size: 34%;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 3px solid transparent;
+    border-radius: 2px;
+    outline-style: none;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 button:focus {
-    background-size: 50%;
-	border: 0px;
-	outline-style: none;
-
+    color: rgba(230, 225, 214, 0.90);
+    border-bottom: 3px solid alpha(green, 0.55);
 }
 
 button:hover {
-    background-color: transparent; 
-    color: @color13;
-    background-size: 50%;
-    margin: 30px;
-    border-radius: 80px;
-    outline-style: none;
-	
+    color: #ffffff;
+    background-color: rgba(34, 36, 38, 0.96);
+    border-color: rgba(255, 255, 255, 0.12);
+    border-bottom: 3px solid green;
 }
 
-/* Adjust the size of the icon or content inside the button */
-button span {
-    font-size: 1.2em; /* Increase the font size */
-}
+#shutdown:hover { border-bottom-color: #fb4934; }
 
+#lock      { background-image: image(url("./icons-minimal/lock.png")); }
+#reboot    { background-image: image(url("./icons-minimal/reboot.png")); }
+#shutdown  { background-image: image(url("./icons-minimal/shutdown.png")); }
+#logout    { background-image: image(url("./icons-minimal/logout.png")); }
+#suspend   { background-image: image(url("./icons-minimal/suspend.png")); }
+#hibernate { background-image: image(url("./icons-minimal/hibernate.png")); }
 
-#lock {
-    background-image: image(url("./icons/lock.png"));
-}
-#lock:hover {
-    background-image: image(url("./icons/lock-hover.png"));
-}
-
-#logout {
-    background-image: image(url("./icons/logout.png"));
-}
-#logout:hover {
-    background-image: image(url("./icons/logout-hover.png"));
-}
-
-#suspend {
-    background-image: image(url("./icons/sleep.png"));
-}
-#suspend:hover {
-    background-image: image(url("./icons/sleep-hover.png"));
-}
-
-#shutdown {
-    background-image: image(url("./icons/power.png"));
-}
-#shutdown:hover {
-    background-image: image(url("./icons/power-hover.png"));
-}
-
-#reboot {
-    background-image: image(url("./icons/restart.png"));
-}
-#reboot:hover {
-    background-image: image(url("./icons/restart-hover.png"));
-}
-
-#hibernate {
-    background-image: image(url("./icons/hibernate.png"));
-}
-#hibernate:hover {
-    background-image: image(url("./icons/hibernate-hover.png"));
-}
+#lock:hover,      #lock:focus      { background-image: image(url("./icons-minimal/lock-hover.png")); }
+#reboot:hover,    #reboot:focus    { background-image: image(url("./icons-minimal/reboot-hover.png")); }
+#shutdown:hover,  #shutdown:focus  { background-image: image(url("./icons-minimal/shutdown-hover.png")); }
+#logout:hover,    #logout:focus    { background-image: image(url("./icons-minimal/logout-hover.png")); }
+#suspend:hover,   #suspend:focus   { background-image: image(url("./icons-minimal/suspend-hover.png")); }
+#hibernate:hover, #hibernate:focus { background-image: image(url("./icons-minimal/hibernate-hover.png")); }
