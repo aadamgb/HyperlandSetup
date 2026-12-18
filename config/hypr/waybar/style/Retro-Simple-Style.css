@@ -433,3 +433,15 @@ window#waybar.bottombar #taskbar button.active {
   box-shadow: inset 0 -2px green;
 }
 window#waybar.bottombar #taskbar button:hover { color: @foreground; }
+
+/* taskbar: no "current app" highlight, every tab looks the same */
+window#waybar.bottombar #taskbar button,
+window#waybar.bottombar #taskbar button.active {
+  color: @foreground;
+  background: transparent;
+  box-shadow: none;
+  border-bottom: 2px solid transparent;
+}
+window#waybar.bottombar #taskbar button:hover {
+  background: alpha(@foreground, 0.06);
+}
