@@ -38,3 +38,7 @@ hl.config({
     on_focus_under_fullscreen = 2,
   },
 })
+
+-- SUPER+<n> on the desktop you are already on does nothing (no jump back to the
+-- previous desktop). (2026-12-18)
+hl.config({ binds = { workspace_back_and_forth = false } })
