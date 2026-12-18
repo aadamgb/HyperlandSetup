@@ -61,7 +61,6 @@ const collect = () => {
 };
 
 const SNAP_DIR = `${GLib.get_user_runtime_dir()}/desktop-snapshots`;
-const NEIGHBOURS = 2;   // how many desktops to show on each side of the selected one
 
 const AppIcon = (a, size) => a.icon.startsWith('/')
     ? Widget.Box({ class_name: 'file-icon', css: `min-width:${size}px;min-height:${size}px;background-size:${size}px ${size}px;background-image:url("file://${a.icon}");` })
@@ -81,16 +80,23 @@ const snapshotFor = id => {
     } catch (_) { return null; }
 };
 
-// One card per desktop. Size comes from the CSS class (dist-0 = selected,
-// dist-1/dist-2 = neighbours), so changing the selection animates the zoom.
+// Sizes per distance from the selected card (0 = zoomed in the center).
+const SIZES = [[820, 512], [300, 188], [200, 125]];
+const OPACITY = [1, 0.85, 0.55, 0.35];
+const GAP = 16;
+const ANIM_MS = 260;
+const ease = x => 1 - Math.pow(1 - x, 5);   // ease-out quint, like Hyprland's default curves
+
+const sizeFor = dist => SIZES[Math.min(dist, SIZES.length - 1)];
+const opacityFor = dist => OPACITY[Math.min(dist, OPACITY.length - 1)];
+
+// One card per desktop; its picture size and opacity are animated from JS.
 const Card = (d, index) => {
     const snap = snapshotFor(d.id);
-    const shotProps = {
-        class_name: snap ? 'shot' : 'shot none',
-        css: snap ? `background-image:url("file://${snap}");` : '',
-    };
+    const shotProps = { class_name: snap ? 'shot' : 'shot none', css: snap ? `background-image:url("file://${snap}");` : '' };
     if (!snap) shotProps.child = Widget.Box({ hpack: 'center', vpack: 'center', hexpand: true, spacing: 10,
         children: d.apps.slice(0, 4).map(a => AppIcon(a, 34)) });
+    const shot = Widget.Box(shotProps);
     const names = Widget.Label({ class_name: 'names', hexpand: true, xalign: 0, truncate: 'end',
         label: d.apps.map(a => a.name).join('  ·  ') });
     const here = Widget.Label({ class_name: 'here', label: d.active ? 'current' : '' });
@@ -98,11 +104,11 @@ const Card = (d, index) => {
         class_name: 'desk',
         vpack: 'center',
         cursor: 'pointer',
-        on_clicked: () => (selected.value === index ? goTo(d.id) : (selected.value = index)),
+        on_clicked: () => (selected.value === index ? goTo(d.id) : select(index)),
         child: Widget.Box({
             vertical: true,
             children: [
-                Widget.Box(shotProps),
+                shot,
                 Widget.Box({
                     class_name: 'label',
                     spacing: 8,
@@ -116,55 +122,101 @@ const Card = (d, index) => {
             ],
         }),
     });
+    btn._shot = shot;
+    btn._bg = snap ? `background-image:url("file://${snap}");` : '';
     btn._details = [names, here];
+    btn._w = SIZES[2][0]; btn._h = SIZES[2][1]; btn._o = OPACITY[2];
     return btn;
 };
 
+const applyFrame = card => {
+    card._shot.set_size_request(Math.round(card._w), Math.round(card._h));
+    card.set_opacity(card._o);
+};
+
 let cards = [];
-const left = Widget.Box({ class_name: 'side left', hpack: 'end', spacing: 16 });
-const middle = Widget.Box({ class_name: 'middle' });
-const right = Widget.Box({ class_name: 'side right', hpack: 'start', spacing: 16 });
-const carousel = Widget.CenterBox({
+const padL = Widget.Box();
+const padR = Widget.Box();
+const row = Widget.Box({ class_name: 'row', vpack: 'center', spacing: GAP });
+const scroller = Widget.Scrollable({
     class_name: 'carousel',
+    hscroll: 'external',
+    vscroll: 'never',
     hexpand: true,
-    start_widget: left,
-    center_widget: middle,
-    end_widget: right,
+    vexpand: true,
+    child: Widget.Box({ vpack: 'center', children: [padL, row, padR] }),
 });
 const empty = Widget.Label({ class_name: 'empty', label: 'No open apps' });
 
-const DIST = ['dist-0', 'dist-1', 'dist-2'];
-const layout = () => {
-    const s = selected.value;
-    for (const box of [left, middle, right])
-        for (const ch of box.children) box.remove(ch);
-    cards.forEach((card, i) => {
-        const dist = Math.abs(i - s);
-        DIST.forEach((c, k) => card.toggleClassName(c, dist === k));
-        card.toggleClassName('selected', dist === 0);
-        for (const w of card._details) w.visible = dist === 0;
-        if (dist > NEIGHBOURS) return;
-        (i < s ? left : i > s ? right : middle).add(card);
-    });
-    for (const box of [left, middle, right]) box.show_all();
-    cards.forEach((card, i) => { for (const w of card._details) w.visible = i === s; });
+// logical width of the focused monitor (the window may not be allocated yet when opening)
+const viewWidth = () => {
+    const m = hyprland.monitors.find(m => m.focused) || hyprland.monitors[0];
+    if (m && m.width) return Math.round(((m.transform % 2) ? m.height : m.width) / (m.scale || 1));
+    return scroller.get_allocated_width() || 2048;
 };
+
+// scroll offset that puts card s in the middle (pads are half a view wide)
+const offsetFor = s => {
+    let x = 0;
+    for (let i = 0; i < s; i++) x += cards[i]._w + 2 + GAP;
+    return x + (cards[s]._w + 2) / 2;
+};
+
+let animId = 0;
+const animateTo = s => {
+    const id = ++animId;
+    const from = cards.map(c => [c._w, c._h, c._o]);
+    const to = cards.map((_, i) => { const d = Math.abs(i - s); const [w, h] = sizeFor(d); return [w, h, opacityFor(d)]; });
+    const adj = scroller.hadjustment;
+    const startOff = adj.value;
+    cards.forEach((card, i) => {
+        card.toggleClassName('selected', i === s);
+        for (const w of card._details) w.visible = i === s;
+    });
+    const t0 = GLib.get_monotonic_time();
+    const frame = () => {
+        if (id !== animId) return GLib.SOURCE_REMOVE;
+        const k = Math.min(1, (GLib.get_monotonic_time() - t0) / 1000 / ANIM_MS);
+        const e = ease(k);
+        cards.forEach((card, i) => {
+            card._w = from[i][0] + (to[i][0] - from[i][0]) * e;
+            card._h = from[i][1] + (to[i][1] - from[i][1]) * e;
+            card._o = from[i][2] + (to[i][2] - from[i][2]) * e;
+            applyFrame(card);
+        });
+        const target = offsetFor(s);   // pads are half a view wide, so this centres card s
+        adj.upper = Math.max(adj.upper, target + viewWidth() * 2);
+        adj.value = startOff + (target - startOff) * e;
+        return k < 1 ? GLib.SOURCE_CONTINUE : GLib.SOURCE_REMOVE;
+    };
+    GLib.timeout_add(GLib.PRIORITY_DEFAULT, 8, frame);
+};
+
+const select = i => { selected.value = i; animateTo(i); };
 
 const render = () => {
     collect();
-    let cur = desktops.findIndex(d => d.active);
-    selected.value = cur < 0 ? 0 : cur;
+    const cur = Math.max(0, desktops.findIndex(d => d.active));
     for (const c of cards) c.destroy();
+    for (const ch of row.children) row.remove(ch);
     cards = desktops.map(Card);
-    for (const box of [left, middle, right]) for (const ch of box.children) box.remove(ch);
-    if (!desktops.length) { middle.add(empty); middle.show_all(); return; }
-    layout();
+    if (!desktops.length) { row.add(empty); row.show_all(); return; }
+    const half = Math.round(viewWidth() / 2);
+    padL.set_size_request(half, 1);
+    padR.set_size_request(half, 1);
+    cards.forEach(c => { applyFrame(c); row.add(c); });
+    row.show_all();
+    selected.value = cur;
+    // start from the zoomed-out state and zoom the current desktop in
+    const [w, h] = SIZES[1];
+    cards[cur]._w = w; cards[cur]._h = h;
+    scroller.hadjustment.value = offsetFor(cur);
+    animateTo(cur);
 };
 
 const move = step => {
     if (!desktops.length) return;
-    selected.value = (selected.value + step + desktops.length) % desktops.length;
-    layout();
+    select((selected.value + step + desktops.length) % desktops.length);
 };
 const openSelected = () => { if (desktops[selected.value]) goTo(desktops[selected.value].id); };
 
@@ -173,11 +225,7 @@ const content = Widget.Box({
     vpack: 'center',
     hexpand: true,
     vexpand: true,
-    spacing: 26,
-    children: [
-        carousel,
-        Widget.Label({ class_name: 'hint', hpack: 'center', label: '←/→ move   Enter open   1–9 jump   Esc close' }),
-    ],
+    children: [scroller],
 });
 
 const win = Widget.Window({
@@ -217,7 +265,9 @@ globalThis.openOverview = async () => {
 };
 
 // for testing from a shell: ags -b kdesk -r "desk.move(1)" etc.
-globalThis.desk = { move, openSelected, render, get selected() { return selected.value; }, get desktops() { return desktops; } };
+globalThis.desk = { move, openSelected, render, get selected() { return selected.value; }, get desktops() { return desktops; },
+    debug: () => { const a = scroller.hadjustment; return JSON.stringify({ viewW: scroller.get_allocated_width(), v: a.value, up: a.upper, page: a.page_size,
+        padL: padL.get_allocated_width(), row: row.get_allocated_width(), cards: cards.map(c => Math.round(c._w)), off: cards.length ? offsetFor(selected.value) : 0 }); } };
 
 App.config({
     style: `${App.configDir}/style.css`,

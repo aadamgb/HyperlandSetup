@@ -8,35 +8,22 @@
     border: 1px solid rgba(255, 255, 255, 0.10);
     border-radius: 2px;
     padding: 0;
-    opacity: 0.55;
-    transition: opacity 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
 }
-.desk.dist-1 { opacity: 0.85; }
 .desk.selected {
-    opacity: 1;
     border-color: green;
     box-shadow: 0 0 0 2px green;
 }
 
-/* zoom: the selected desktop is large, neighbours step down */
+/* picture size and opacity are animated from config.js */
 .shot {
-    min-width: 200px;
-    min-height: 125px;
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
     background-color: rgba(255, 255, 255, 0.03);
-    transition: min-width 220ms ease, min-height 220ms ease;
 }
-.dist-1 .shot { min-width: 300px; min-height: 188px; }
-.dist-0 .shot { min-width: 820px; min-height: 512px; }
 .shot.none { background-color: rgba(255, 255, 255, 0.04); }
 
-/* names only on the zoomed card */
-
-
-
-.middle { margin: 0 18px; }
+.carousel scrollbar, .carousel undershoot, .carousel overshoot { opacity: 0; min-width: 0; min-height: 0; }
 
 .label {
     padding: 7px 10px;
@@ -49,6 +36,5 @@
 .names { font-size: 0.85em; color: rgba(230, 225, 214, 0.70); margin-left: 6px; }
 .here  { font-size: 0.75em; color: #3fbf3f; }
 
-.hint  { font-size: 0.8em; color: rgba(230, 225, 214, 0.45); }
 .empty { padding: 30px 60px; color: rgba(230, 225, 214, 0.55); }
 .file-icon { background-repeat: no-repeat; background-position: center; }
