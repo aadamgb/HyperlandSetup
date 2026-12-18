@@ -49,6 +49,8 @@ local startup_commands = {
   -- Hyprland's own pointer ignores the HYPRCURSOR_THEME set by hl.env (it is read
   -- before the Lua config runs), so set the theme explicitly once the session is up.
   "hyprctl setcursor Bibata-Modern-Ice 24",
+  -- give the cursor theme to apps started by systemd/dbus (e.g. Claude desktop)
+  "dbus-update-activation-environment --systemd XCURSOR_THEME XCURSOR_SIZE HYPRCURSOR_THEME HYPRCURSOR_SIZE",
   "python3 /home/adamgb/.config/hypr/UserScripts/MonitorWorkspaces.py",
   "ags",
   -- Calendar popup for the waybar clock (Monday-first weeks via en_GB dates)

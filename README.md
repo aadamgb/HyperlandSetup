@@ -30,4 +30,11 @@ plus my own changes.
 - Top bar (static modules, CPU temp from coretemp) + calendar popup: `config/ags-calendar/` (ags -b kcal), started from `UserConfigs/user_startup.lua`
 - Own scripts: `UserScripts/WorkLayout.sh`, `scripts/mrs_layout.sh`, `UserScripts/MonitorWorkspaces.py`
 
+## Outside ~/.config
+
+- `~/.icons/default/index.theme` with `Inherits=Bibata-Modern-Ice`, so apps without cursor env vars use Bibata too:
+  ```bash
+  mkdir -p ~/.icons/default && printf '[Icon Theme]\nInherits=Bibata-Modern-Ice\n' > ~/.icons/default/index.theme
+  ```
+
 Not included: `~/.config/nvim` (it is its own git repo).
