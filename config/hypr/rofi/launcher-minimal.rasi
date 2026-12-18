@@ -65,6 +65,8 @@ textbox-search {
 }
 
 entry {
+    text-color:        @fg;
+    cursor-color:      @fg;
     placeholder:       "Search apps";
     placeholder-color: @dim;
     cursor:            text;
