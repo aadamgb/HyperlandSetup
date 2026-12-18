@@ -327,3 +327,160 @@
     font-size: x-large;
     color: @text-color
 }
+/* ---------------------------------------------------------------
+   Minimal look (added 2026-12-18): sharp corners, one thin border,
+   green accent like the waybar workspace underline. Overrides the
+   rules above; delete this block to get the old look back.
+   --------------------------------------------------------------- */
+@define-color mn-bg      rgba(17, 18, 19, 0.94);
+@define-color mn-raised  rgba(255, 255, 255, 0.05);
+@define-color mn-hover   rgba(255, 255, 255, 0.09);
+@define-color mn-line    rgba(255, 255, 255, 0.08);
+@define-color mn-text    #e6e1d6;
+@define-color mn-dim     rgba(230, 225, 214, 0.60);
+@define-color mn-accent  green;
+
+.notification-row,
+.notification-row:focus,
+.notification-row:hover {
+    background: transparent;
+    box-shadow: none;
+    outline: none;
+}
+
+.notification {
+    background: @mn-bg;
+    border: 1px solid @mn-line;
+    border-left: 3px solid @mn-accent;
+    border-radius: 2px;
+    padding: 0;
+    margin: 6px 8px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+
+.notification.critical {
+    border-left-color: #fb4934;
+}
+
+.notification-content {
+    padding: 10px 12px 10px 10px;
+    border: none;
+}
+
+.notification-default-action,
+.notification-default-action:hover,
+.notification-default-action:not(:only-child) {
+    background: transparent;
+    border: none;
+    border-radius: 2px;
+    box-shadow: none;
+}
+
+.notification-default-action:hover {
+    background: @mn-raised;
+}
+
+.summary {
+    font-size: 0.95rem;
+    font-weight: bold;
+    color: @mn-text;
+}
+
+.time {
+    font-size: 0.75rem;
+    font-weight: normal;
+    color: @mn-dim;
+    margin-right: 22px;
+}
+
+.body {
+    font-size: 0.85rem;
+    font-weight: normal;
+    color: @mn-dim;
+}
+
+.body-image,
+.image {
+    border-radius: 2px;
+}
+
+.notification-action {
+    background: @mn-raised;
+    color: @mn-text;
+    border: none;
+    border-top: 1px solid @mn-line;
+    border-radius: 0;
+    margin: 0;
+    font-size: 0.85rem;
+    font-weight: normal;
+}
+
+.notification-action:hover {
+    background: @mn-hover;
+}
+
+.notification-action:first-child,
+.notification-action:last-child {
+    border-radius: 0;
+}
+
+.notification-action:not(:last-child) {
+    border-right: 1px solid @mn-line;
+}
+
+.close-button {
+    background: transparent;
+    color: @mn-dim;
+    border: none;
+    border-radius: 2px;
+    min-width: 18px;
+    min-height: 18px;
+    margin: 6px 6px 0 0;
+    box-shadow: none;
+}
+
+.close-button:hover {
+    background: rgba(251, 73, 52, 0.85);
+    color: #111;
+}
+
+.inline-reply-entry,
+.inline-reply-button {
+    border: 1px solid @mn-line;
+    border-radius: 2px;
+}
+
+/* Control center (Super+Shift+N) to match */
+.control-center {
+    background: @mn-bg;
+    border: 1px solid @mn-line;
+    border-radius: 2px;
+}
+
+.control-center .notification-row:focus,
+.control-center .notification-row:hover {
+    background: transparent;
+}
+
+.widget-title > button,
+.widget-buttons-grid,
+.widget-buttons-grid > flowbox > flowboxchild > button,
+.widget-mpris,
+.widget-mpris > box > button {
+    border-radius: 2px;
+}
+
+.notification-action:first-child,
+.notification-action:last-child {
+    background: @mn-raised;
+}
+
+.notification-action:first-child:hover,
+.notification-action:last-child:hover {
+    background: @mn-hover;
+}
+
+.floating-notifications.background,
+.blank-window {
+    background: transparent;
+}

@@ -49,3 +49,14 @@ end
 local apply_layer_rule = user_layer_rules_helper.apply_layer_rule
 
 -- No active layer rules were found in LayerRules.conf.
+
+-- Blur only the visible notification cards, not the whole transparent
+-- swaync layer (ignore_alpha = 0 drew a dark box around them). 2026-12-18
+for _, ns in ipairs({ "swaync-notification-window", "swaync-control-center" }) do
+  hl.layer_rule({
+    name = "user-" .. ns .. "-ignore-alpha",
+    match = { namespace = ns },
+    blur = true,
+    ignore_alpha = 0.5,
+  })
+end
