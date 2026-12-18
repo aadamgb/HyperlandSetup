@@ -418,3 +418,18 @@ window#waybar.topbar #battery.plugged,
 window#waybar.topbar #battery.not-charging,
 window#waybar.topbar #battery.full { color: @foreground; }
 window#waybar.topbar #battery.charging { color: #3fbf3f; }
+
+/* taskbar as tabs (icon + name), easy to click */
+window#waybar.bottombar #taskbar button {
+  padding: 0 14px;
+  margin: 3px 2px;
+  min-width: 110px;
+  color: @dim;
+  border-bottom: 2px solid transparent;
+}
+window#waybar.bottombar #taskbar button.active {
+  color: @foreground;
+  background: alpha(@foreground, 0.10);
+  box-shadow: inset 0 -2px green;
+}
+window#waybar.bottombar #taskbar button:hover { color: @foreground; }

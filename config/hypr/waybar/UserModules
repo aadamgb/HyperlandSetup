@@ -159,7 +159,7 @@
 "custom/notifications": {
 	"return-type": "json",
 	"exec-if": "which swaync-client",
-	"exec": "swaync-client -swb",
+	"exec": "swaync-client -swb | jq --unbuffered -c 'if .text == \"0\" then .text = \"\" else . end'",
 	"format": "{icon}{text}",
 	"format-icons": {
 		"notification": "󰂜 ",
@@ -202,12 +202,19 @@
 },
 
 "wlr/taskbar#icons": {
-	"format": "{icon}",
-	"icon-size": 18,
+	"format": "{icon}  {name}",
+	"icon-size": 20,
 	"all-outputs": false,
 	"tooltip-format": "{title}",
 	"on-click": "activate",
 	"on-click-middle": "close",
+	"rewrite": {
+		"com.anthropic.Claude": "Claude",
+		"firefox_firefox": "Firefox",
+		"Firefox Web Browser": "Firefox",
+		"kitty": "Terminal",
+		"teams-for-linux": "Teams",
+	},
 	"ignore-list": ["wofi", "rofi", "kitty-dropterm"]
 },
 
