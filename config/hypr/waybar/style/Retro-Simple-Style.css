@@ -389,3 +389,20 @@ window#waybar.bottombar #custom-notifications.dnd-none,
 window#waybar.bottombar #custom-notifications.dnd-notification,
 window#waybar.bottombar #custom-notifications.dnd-inhibited-none,
 window#waybar.bottombar #custom-notifications.dnd-inhibited-notification { color: @dim; }
+
+/* brightness slider (same look as the volume slider) */
+window#waybar.topbar #backlight-slider { padding: 0 6px 0 2px; }
+window#waybar.topbar #backlight-slider slider {
+  min-height: 0; min-width: 0; opacity: 0;
+  background: transparent; border: none; box-shadow: none;
+}
+window#waybar.topbar #backlight-slider trough {
+  min-height: 4px; min-width: 90px;
+  border-radius: 2px;
+  background: alpha(@foreground, 0.12);
+}
+window#waybar.topbar #backlight-slider highlight {
+  min-height: 4px;
+  border-radius: 2px;
+  background: green;
+}

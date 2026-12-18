@@ -58,6 +58,23 @@
 	"tooltip-format": "{timeTo}  ·  {power:.1f} W",
 },
 
+"backlight/slider#bar": {
+	"device": "intel_backlight",
+	"min": 1,
+	"max": 100,
+	"orientation": "horizontal",
+},
+
+"group/brightness": {
+	"orientation": "inherit",
+	"drawer": {
+		"transition-duration": 300,
+		"children-class": "brightness-slider",
+		"transition-left-to-right": false,
+	},
+	"modules": ["backlight#screen", "backlight/slider#bar"],
+},
+
 "pulseaudio#bar": {
 	"format": "{icon} {volume}%",
 	"format-bluetooth": "󰂰 {volume}%",
