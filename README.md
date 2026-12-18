@@ -9,7 +9,7 @@ plus my own changes.
    installer (packages, fonts, waybar, rofi, swww, ...).
 2. Clone and link:
    ```bash
-   git clone git@github.com:aadamgb/dotfiles.git ~/dotfiles
+   git clone git@github.com:aadamgb/HyperlandSetup.git ~/dotfiles
    ~/dotfiles/install.sh
    ```
    Existing folders in `~/.config` are moved to `<name>.pre-dotfiles-<timestamp>`, never deleted.
