@@ -1,0 +1,21 @@
+# Upstream binaries (reinstalled by the KooL / Hyprland-Dots installer)
+config/hypr/scripts/dots-tui
+config/hypr/scripts/dots-tui-ubuntu-2404
+
+# Old .conf files archived by the Lua migration (history lives in git now)
+**/LegacyConfigs/
+
+# Backups and editor leftovers
+*.bak
+*.bak2
+*.bak.sh
+*.orig
+*~
+
+# Generated / per-session state
+config/hypr/rofi/.current_wallpaper*
+config/hypr/.initial_startup_done
+config/hypr/.keybind*
+**/*.log
+**/__pycache__/
+config/hypr/wallpaper_effects/.wallpaper_*

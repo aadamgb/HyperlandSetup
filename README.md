@@ -1,0 +1,32 @@
+# dotfiles
+
+Hyprland desktop on Ubuntu 24.04: KooL's Hyprland-Dots v2.3.28 (Lua config, Hyprland 0.57+)
+plus my own changes.
+
+## New laptop
+
+1. Install the base system with JaKooLit's [Ubuntu-Hyprland](https://github.com/JaKooLit/Ubuntu-Hyprland)
+   installer (packages, fonts, waybar, rofi, swww, ...).
+2. Clone and link:
+   ```bash
+   git clone git@github.com:aadamgb/dotfiles.git ~/dotfiles
+   ~/dotfiles/install.sh
+   ```
+   Existing folders in `~/.config` are moved to `<name>.pre-dotfiles-<timestamp>`, never deleted.
+3. Log out and back in so startup apps run.
+
+## Machine-specific bits to check on another laptop
+
+- `config/hypr/UserConfigs/monitors.lua`, `workspaces.lua`, `UserScripts/MonitorWorkspaces.py`: this laptop's panel and my Dell / Lenovo monitors.
+- `config/hypr/UserConfigs/user_env.lua`: NVIDIA PRIME offload variables (hybrid-GPU laptops only).
+- `config/hypr/scripts/Brightness.sh`: picks the real backlight on hybrid-GPU laptops.
+
+## My customizations (where they live)
+
+- Keybinds: `config/hypr/UserConfigs/user_keybinds.lua`
+- Settings restored from the pre-Lua setup (es keyboard, VRR, master layout, gestures): `UserConfigs/user_settings.lua`
+- Window rules (ignore app maximize requests): `UserConfigs/user_window_rules.lua`
+- Waybar: colored workspace icons + icon taskbar in `config/hypr/waybar/UserModules`, bottom-bar styling at the end of `waybar/style/Retro-Simple-Style.css`
+- Own scripts: `UserScripts/WorkLayout.sh`, `scripts/mrs_layout.sh`, `UserScripts/MonitorWorkspaces.py`
+
+Not included: `~/.config/nvim` (it is its own git repo).

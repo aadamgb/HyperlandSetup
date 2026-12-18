@@ -1,0 +1,51 @@
+//* ---- 💫 https://github.com/LinuxBeginnings 💫 ---- *//
+/* Waybar Modules Extras */
+
+/* This is where you can add Extra Modules you wish. copy.sh will try to restore*/
+/* this file along with the unique configs and styles. */
+/* IMPORTANT, be mindful with , or ". else waybar will not start */
+
+{
+"hyprland/workspaces#apps": {
+	"all-outputs": false,
+	"sort-by-number": true,
+	"show-special": false,
+	"on-click": "activate",
+	"on-scroll-up": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e+1\" })'",
+	"on-scroll-down": "hyprctl dispatch 'hl.dsp.focus({ workspace = \"e-1\" })'",
+	"persistent-workspaces": { "*": 5 },
+	"format": "<span size='small' rise='1000'>{name}</span> {windows}",
+	"format-window-separator": "  ",
+	"window-rewrite-default": "<span color='#7f849c'></span>",
+	"window-rewrite": {
+		"class<com\\.anthropic\\.Claude|[Cc]laude>": "<span color='#D97757' font_family='DejaVu Sans'>✻</span>",
+		"class<firefox|firefox_firefox|org\\.mozilla\\.firefox>": "<span color='#FF7139'>󰈹</span>",
+		"class<kitty|kitty-dropterm>": "<span color='#A6E3A1'></span>",
+		"class<obsidian>": "<span color='#A882FF'>󱓧</span>",
+		"class<teams-for-linux|[Tt]eams>": "<span color='#7B83EB'>󰊻</span>",
+		"class<[Cc]ode|code-url-handler|VSCodium|codium>": "<span color='#3FA7F5'>󰨞</span>",
+		"class<thunar|[Tt]hunar|org\\.gnome\\.Nautilus>": "<span color='#E5C07B'></span>",
+		"class<rviz2>": "<span color='#61AFEF'>󰍹</span>",
+		"class<Gazebo GUI|gz-sim|gazebo>": "<span color='#E06C75'>󰋖</span>"
+	}
+},
+
+"wlr/taskbar#icons": {
+	"format": "{icon}",
+	"icon-size": 18,
+	"all-outputs": false,
+	"tooltip-format": "{title}",
+	"on-click": "activate",
+	"on-click-middle": "close",
+	"ignore-list": ["wofi", "rofi", "kitty-dropterm"]
+},
+
+"custom/worklayout": {
+	"format": " 󰃖 ",
+	"on-click": "$HOME/.config/hypr/UserScripts/WorkLayout.sh",
+	"tooltip": true,
+	"tooltip-format": "Open work layout\nTeams | Terminal | Claude + Obsidian + Firefox",
+},
+
+
+}
