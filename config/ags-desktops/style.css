@@ -60,3 +60,34 @@
 }
 .pick-name { font-size: 0.92em; }
 .pick-here { font-size: 0.72em; color: #3fbf3f; }
+
+/* Bluetooth popup above the bottom bar */
+.bt-panel {
+    margin-bottom: 46px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-top: 3px solid green;
+    border-radius: 2px;
+    padding: 12px;
+    color: #e6e1d6;
+}
+.bt-head  { margin: 0 4px 10px 4px; }
+.bt-title { font-weight: bold; font-size: 1.0em; }
+.bt-list  { margin-bottom: 10px; }
+.bt-row   { padding: 8px 8px; border-radius: 2px; border-left: 2px solid transparent; }
+.bt-row:hover { background: rgba(255, 255, 255, 0.07); border-left: 2px solid green; }
+.bt-icon  { color: rgba(230, 225, 214, 0.85); }
+.bt-name  { font-size: 0.92em; }
+.bt-state { font-size: 0.75em; color: rgba(230, 225, 214, 0.50); }
+.bt-battery { font-size: 0.8em; color: rgba(230, 225, 214, 0.70); margin-right: 6px; }
+.bt-action { font-size: 0.75em; color: rgba(230, 225, 214, 0.55); padding: 2px 8px; border: 1px solid rgba(255,255,255,0.10); border-radius: 2px; }
+.bt-action.on { color: #3fbf3f; border-color: rgba(63, 191, 63, 0.45); }
+.bt-empty { padding: 14px; color: rgba(230, 225, 214, 0.55); }
+.bt-foot  { border-top: 1px solid rgba(255, 255, 255, 0.07); padding-top: 10px; }
+.bt-btn   { font-size: 0.8em; padding: 5px 10px; border-radius: 2px; background: rgba(255, 255, 255, 0.05); color: rgba(230, 225, 214, 0.85); }
+.bt-btn:hover { background: rgba(255, 255, 255, 0.10); }
+
+/* on/off switch: flat, green when on */
+.bt-switch { min-width: 40px; min-height: 20px; border-radius: 2px; background: rgba(255, 255, 255, 0.10); }
+.bt-switch:checked { background: green; }
+.bt-switch slider { min-width: 16px; min-height: 16px; margin: 2px; border-radius: 2px; background: #e6e1d6; }
+.bt-switch, .bt-switch label { font-size: 0; color: transparent; }

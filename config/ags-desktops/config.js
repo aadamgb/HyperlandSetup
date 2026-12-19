@@ -354,6 +354,116 @@ globalThis.openAppWindows = key => {
     App.openWindow(PICK);
 };
 
+
+// ---- Bluetooth popup (waybar bluetooth button) ------------------------------
+const bluetooth = await Service.import('bluetooth');
+const BT = 'btmenu';
+const BT_W = 380;
+const closeBt = () => App.closeWindow(BT);
+const btScanning = Variable(false);
+
+const btScan = () => {
+    if (btScanning.value) return;
+    btScanning.value = true;
+    Utils.execAsync(['bluetoothctl', '--timeout', '12', 'scan', 'on']).catch(() => {})
+        .finally(() => { btScanning.value = false; });
+};
+
+const BtRow = dev => Widget.Button({
+    class_name: 'bt-row',
+    cursor: 'pointer',
+    on_clicked: () => {
+        if (dev.paired) dev.setConnection(!dev.connected);
+        else { closeBt(); Utils.execAsync(['blueman-manager']).catch(print); }
+    },
+    child: Widget.Box({
+        spacing: 12,
+        children: [
+            Widget.Icon({ icon: (dev.icon_name || 'bluetooth') + '-symbolic', size: 18, class_name: 'bt-icon' }),
+            Widget.Box({
+                vertical: true, hexpand: true,
+                children: [
+                    Widget.Label({ class_name: 'bt-name', xalign: 0, truncate: 'end', label: dev.alias || dev.name || dev.address }),
+                    Widget.Label({ class_name: 'bt-state', xalign: 0,
+                        label: dev.connecting ? 'Connecting…'
+                            : dev.connected ? 'Connected'
+                            : dev.paired ? 'Paired' : 'Click to pair' }),
+                ],
+            }),
+            Widget.Label({ class_name: 'bt-battery',
+                label: dev.connected && dev.battery_percentage > 0 ? `${Math.round(dev.battery_percentage)}%` : '' }),
+            Widget.Label({ class_name: dev.connected ? 'bt-action on' : 'bt-action',
+                label: dev.paired ? (dev.connected ? 'Disconnect' : 'Connect') : '' }),
+        ],
+    }),
+});
+
+const btList = Widget.Box({ vertical: true, class_name: 'bt-list', spacing: 2 });
+const btRender = () => {
+    for (const ch of btList.children) btList.remove(ch);
+    const devs = bluetooth.devices
+        .filter(d => d.paired || d.alias || d.name)
+        .sort((a, b) => (b.connected - a.connected) || (b.paired - a.paired) || String(a.alias).localeCompare(String(b.alias)));
+    if (!bluetooth.enabled) btList.add(Widget.Label({ class_name: 'bt-empty', label: 'Bluetooth is off' }));
+    else if (!devs.length) btList.add(Widget.Label({ class_name: 'bt-empty', label: 'No devices' }));
+    else devs.forEach(d => btList.add(BtRow(d)));
+    btList.show_all();
+};
+
+const btSwitch = Widget.Switch({ class_name: 'bt-switch', vpack: 'center',
+    setup: self => self.hook(bluetooth, () => { self.active = bluetooth.enabled; }),
+    on_activate: ({ active }) => { if (active !== bluetooth.enabled) bluetooth.enabled = active; },
+});
+
+const btPanel = Widget.Box({
+    vertical: true, class_name: 'bt-panel', hpack: 'end', vpack: 'end', vexpand: true, hexpand: true,
+    css: `background-color: rgba(17, 18, 19, 0.98); margin-right: 8px; min-width: ${BT_W}px;`,
+    children: [
+        Widget.Box({ class_name: 'bt-head', children: [
+            Widget.Label({ class_name: 'bt-title', label: 'Bluetooth', xalign: 0, hexpand: true }),
+            btSwitch,
+        ]}),
+        btList,
+        Widget.Box({ class_name: 'bt-foot', spacing: 8, children: [
+            Widget.Button({ class_name: 'bt-btn', cursor: 'pointer', on_clicked: btScan,
+                child: Widget.Label({ setup: self => self.hook(btScanning, () => {
+                    self.label = btScanning.value ? 'Scanning…' : 'Scan for devices'; }) }) }),
+            Widget.Box({ hexpand: true }),
+            Widget.Button({ class_name: 'bt-btn', cursor: 'pointer',
+                on_clicked: () => { closeBt(); Utils.execAsync(['blueman-manager']).catch(print); },
+                child: Widget.Label({ label: 'More settings' }) }),
+        ]}),
+    ],
+});
+
+const placeBt = () => {};   // pinned to the right edge, above the bluetooth button
+
+const btWin = Widget.Window({
+    name: BT,
+    anchor: ['top', 'bottom', 'left', 'right'],
+    layer: 'overlay',
+    exclusivity: 'ignore',
+    keymode: 'on-demand',
+    visible: false,
+    child: Widget.EventBox({
+        on_primary_click: closeBt,
+        on_secondary_click: closeBt,
+        child: Widget.Box({ hexpand: true, vexpand: true, child: btPanel }),
+    }),
+    setup: self => {
+        self.keybind('Escape', closeBt);
+        self.hook(bluetooth, () => { if (self.visible) btRender(); });
+    },
+});
+
+globalThis.openBluetooth = () => {
+    const w = App.getWindow(BT);
+    if (w.visible) { closeBt(); return; }
+    btRender();
+    placeBt();
+    App.openWindow(BT);
+};
+
 // for testing from a shell: ags -b kdesk -r "desk.move(1)" etc.
 globalThis.desk = { move, openSelected, render, get selected() { return selected.value; }, get desktops() { return desktops; },
     debug: () => { const a = scroller.hadjustment; return JSON.stringify({ viewW: scroller.get_allocated_width(), v: a.value, up: a.upper, page: a.page_size,
@@ -361,5 +471,5 @@ globalThis.desk = { move, openSelected, render, get selected() { return selected
 
 App.config({
     style: `${App.configDir}/style.css`,
-    windows: [win, pickWin],
+    windows: [win, pickWin, btWin],
 });

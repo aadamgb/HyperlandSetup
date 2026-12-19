@@ -59,3 +59,13 @@ hl.window_rule({
   match = { class = ".*" },
   suppress_event = "maximize",
 })
+
+-- Blueman manager ("More settings" in the Bluetooth popup): floating and centered
+-- instead of a full tile. (2026-12-19)
+hl.window_rule({
+  name = "user-blueman-float",
+  match = { class = "^(blueman-manager|\\.blueman-manager-wrapped)$" },
+  float = true,
+  size = "900 600",
+  center = true,
+})
