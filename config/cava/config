@@ -1,4 +1,4 @@
-# /* ---- 💫 https://github.com/JaKooLit 💫 ---- */  #
+# /* ---- 💫 https://github.com/LinuxBeginnings 💫 ---- */  #
 # /* wallust template - colors-cava */
 
 ## Configuration file for CAVA.
@@ -84,8 +84,8 @@
  method = pulse
  source = auto
 
- method = pipewire
- source = auto
+; method = pipewire
+; source = auto
 
 ; method = alsa
 ; source = hw:Loopback,1
@@ -243,14 +243,14 @@
 # for wallust
 gradient = 1
 gradient_count = 8
-gradient_color_1 = '#000000'
-gradient_color_2 = '#21B089'
-gradient_color_3 = '#FEF02A'
-gradient_color_4 = '#944D95'
-gradient_color_5 = '#BBBBBB'
-gradient_color_6 = '#589DF6'
-gradient_color_7 = '#E75699'
-gradient_color_8 = '#FFFFFF'
+gradient_color_1 = '#393939'
+gradient_color_2 = '#101010'
+gradient_color_3 = '#141414'
+gradient_color_4 = '#3D3D3D'
+gradient_color_5 = '#A7A7A7'
+gradient_color_6 = '#242424'
+gradient_color_7 = '#525252'
+gradient_color_8 = '#A7A7A7'
 
 
 [smoothing]
